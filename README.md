@@ -1,10 +1,10 @@
 # Deal Desk Orchestrator
 
-**Live prototype (mock data): [dealdeskdemo.duckdns.org](https://dealdeskdemo.duckdns.org)** (also at https://alialnaggar.github.io/DealDeskOrchestrator/)
+**Live demo (real backend, synthetic data): [dealdeskdemo.duckdns.org](https://dealdeskdemo.duckdns.org)** · Design prototype with mock data: [alialnaggar.github.io/DealDeskOrchestrator](https://alialnaggar.github.io/DealDeskOrchestrator/)
 
 A governed pre-approval assessment of B2B sales deals. A salesperson submits one deal as JSON; four rule checks decide whether it can go to approval, what must be corrected, or what cannot be confirmed; a repair loop builds and re-checks corrected copies; the result is a referenced review package that names exactly who must act. Language models only word the result and answer questions about it. **The system is complete and correct with AI switched off.**
 
-> Bachelor thesis project by Ali Alnaggar, Business Informatics, German International University (GIU), Cairo. In progress. The source code, company data and test deals are in a private repository and are available on request until the front end is ready for people to test. This page describes the design, the stack and the current status.
+> Bachelor thesis project by Ali Alnaggar, Business Informatics, German International University (GIU), Cairo. The system is built and tested; the thesis text is in progress. The source code, company data and test deals are in a private repository; access is available to the supervisor and examiners on request. This page describes the design, the stack and the current status.
 
 ## The problem
 In an enterprise technology provider, a quote with discounts, custom configuration, delivery dates, credit terms and contract changes is checked by hand against many rules and many people. This is slow, inconsistent and hard to audit. The project asks two questions:
@@ -68,32 +68,56 @@ Exposure = unbilled commitments + open invoices + deal value x (1 - advance %). 
 - **Read-only database access** on the assessment path; corrected copies live in a separate slot.
 - **Typed contracts** between steps; reconcile marks a missing check result as "run failed", never as "cannot confirm".
 - **Grounding:** the wording step and the chatbot may only use references that exist in the package; numbers are checked by code; outputs that fail validation are rejected and counted (a research measure).
-- **Default-deny tool scope** for the chatbot's single what-if tool, with its own call cap.
+- **Default-deny tool scope** for the chatbot's two tools (what-if and rule lookup), each with its own call cap.
 
 ## Where AI is used (and where it is not)
 - Checks, fixes, numbers, approvals and the order of approvers: **code only**.
-- One shared wording step after all code steps (recommendation text, drafted messages, "what changed"), with a scripted fallback that makes the system work with AI off.
-- A chatbot over a finished package: Q&A with validated references ("not in this package" otherwise); later a what-if tool that re-runs a corrected copy through the same chain.
-- AI never approves, waives a rule, computes an authoritative number, reserves stock or promises delivery.
+- **Wording step:** one shared step after all code steps. Each issue of the finished package gets one plain-language text. Every number and reference is validated by code; a scripted text is the baseline and the fallback.
+- **Drafted messages:** made on request from a finished package, never stored in it and never sent: approver message, function message, what changed, root cause. Scripted text when AI is off.
+- **Chatbot** over one finished package: answers with validated references ("not in this package" otherwise), a what-if tool that re-runs a corrected copy through the same chain, and a rule-lookup tool that quotes a rule.
+- AI is **off by default**. Live calls need an explicit switch and a key. AI never approves, waives a rule, computes an authoritative number, reserves stock or promises delivery.
 
 ## Company data and test deals
-A synthetic enterprise technology provider, rebuilt from specification files by builder scripts and checked by checkers that read the **loaded** rows: 24 PostgreSQL tables, 14 customers in two sales regions, six delivery destinations, 12 shipping lanes, one fixed business date with all other dates relative to it, and six deliberately designed, documented gaps (for example a product category with no margin floor, a destination without coverage rules, a stale stock record, a stale credit figure) whose correct answer is "cannot confirm". The data is frozen and fingerprinted; **107 test deals** (as JSON) cover every check, every rule zone, the boundaries of the main limits, intake rejection, the orchestrator cases and three showcase deals: *the full repair* (fails all four checks in turn and passes after four verified candidate rounds), *the honest system* (cannot confirm, with an owner named) and *clean with approvals*.
+A synthetic enterprise technology provider, rebuilt from specification files by builder scripts and checked by checkers that read the **loaded** rows: 24 PostgreSQL tables, 14 customers in two sales regions, six delivery destinations, 12 shipping lanes, one fixed business date with all other dates relative to it, and six deliberately designed, documented gaps (for example a product category with no margin floor, a destination without coverage rules, a stale stock record, a stale credit figure) whose correct answer is "cannot confirm". The data is frozen and fingerprinted; **107 test deals** (as JSON) cover every check, every rule zone, the boundaries of the main limits, intake rejection, the orchestrator cases and four showcase deals: *the full repair* (fails all four checks in turn and passes after four verified candidate rounds), *the honest system* (cannot confirm, with an owner named; two variants) and *clean with approvals*.
 
-See [`examples/sample-review-package-full-repair.json`](examples/sample-review-package-full-repair.json): a real package from a development run (synthetic data). It shows the header, outcome, action list, the candidate with its round log, findings per check and the run record.
+See [`examples/sample-review-package-full-repair.json`](examples/sample-review-package-full-repair.json): a real package from a development run (synthetic data). The sample package comes from an earlier version and lacks the newest fields. It shows the header, outcome, action list, the candidate with its round log, findings per check and the run record.
 
 ## Evaluation design
 - **Expected answers** are derived from the frozen data and the rules by a separate script that never sees system output, reviewed by the author, and stored where the system cannot read them (answer-key isolation). The thesis states which parts were prepared with AI assistance.
 - **Runs:** rule-only baseline; with AI (repeated 3 times, pass^k); fault runs (crash and resume, repeated candidate, loop limit, missing result).
 - **Measures:** constraint compliance, escalation accuracy, stopping-check accuracy, approver correctness, latency and cost per round, share of AI outputs rejected by validation, and trace metrics against final-output accuracy (research question 2).
 
-## Front-end prototype
-A clickable review console with mock data is in [`docs/`](docs/PROTOTYPE.md): open [`docs/index.html`](docs/index.html) locally, or use the live page at [dealdeskdemo.duckdns.org](https://dealdeskdemo.duckdns.org). It shows the deal queue, intake validation, the run screen with repair rounds, the review package and the chat drawer. The production front end is rebuilt on the real system in December.
+## Front end
+The review console is a plain HTML, CSS and JavaScript app (no build step, no framework) served by the assessment API. Every value on screen comes from the backend: the deal queue, the new-deal form (with example deals, and an Excel template that can be filled and uploaded), the run screen that replays the trace and stops at the first failing check, the review package (actions by role, the corrected candidate, results per repair round, credit gauges and discount ladders, findings, run record), drafted messages, and the chat panel. Dark and light themes; fonts are served from the app itself.
+
+The live demo opens a pre-loaded queue of showcase deals. The earlier clickable design prototype with mock data is kept in [`docs/`](docs/PROTOTYPE.md).
+
+## Run and test (private repository)
+For reviewers who have been given access to the code repository.
+
+```
+# console with its own throwaway PostgreSQL (needs initdb and pg_ctl, PostgreSQL 16) and the locked packages
+pip install -r phase-2-implementation/backend/requirements-m1.1.lock
+python phase-2-implementation/backend/scripts/run_console.py --showcase     # prints a link; open it
+
+# console tests (Node 22, no packages)
+cd phase-2-implementation/console && node --test tests/*.test.mjs
+
+# backend tests (need an empty PostgreSQL server)
+bash company-data/rebuild.sh deal_desk_company
+createdb deal_desk_checkpoint
+export COMPANY_DATABASE_URL=postgresql:///deal_desk_company CHECKPOINT_DATABASE_URL=postgresql:///deal_desk_checkpoint
+export PYTHONPATH=phase-2-implementation/backend
+python -m unittest discover -s phase-2-implementation/backend/tests -p 'test_*.py'
+```
+
+No paid model call is made by any test. Excel-import tests also need `pip install -r phase-2-implementation/backend/requirements-import.txt`; without it they are skipped.
 
 ## Technology
-Python 3.12 · FastAPI and Uvicorn (assessment API; Pydantic only at the API edge) · PyYAML · LangGraph 1.2 with PostgresSaver · PostgreSQL 16 with psycopg 3 · a plain-Python rule engine (no framework) · unittest (hundreds of tests, including checkpoint-resume tests on a real database) · GitHub Actions CI · Groq-hosted `openai/gpt-oss-120b` for the wording step and chatbot, behind a replaceable adapter · front end being rebuilt (React). LangChain is not used.
+Python 3.12 · FastAPI and Uvicorn (assessment API; Pydantic only at the API edge) · PyYAML · LangGraph 1.2 with PostgresSaver · PostgreSQL 16 with psycopg 3 (CI runs PostgreSQL 18) · a plain-Python rule engine (no framework) · unittest (951 backend tests, including checkpoint-resume tests on a real database) and Node's built-in test runner (81 console tests) · GitHub Actions CI · front end in plain JavaScript · optional `openpyxl` for Excel import · Groq-hosted models behind a replaceable adapter: `openai/gpt-oss-120b` for the wording step, drafts and (selectable) chat; `qwen/qwen3.8-27b` is the chat default. LangChain is not used.
 
-## Status (26 Nov 2026)
-Data frozen; intake, the four checks, the candidate loop, combine step, review package, one trace with automatic resume and the scoring harness are built and tested; first full run over the 107 test deals completes without crashes (99 assessed, 8 intake rejections by design). Next: scoring against the independent expected answers, the wording step and chatbot, the evaluation runs, the rebuilt front end, and the thesis text (final submission 5 Jan 2027).
+## Status (8 Dec 2026)
+Data frozen. Intake, the four checks, the candidate loop, combine step, review package, one trace with automatic resume, the wording step, drafts, chatbot, scoring harness and the review console are built and tested. A rule-only run over all 107 test deals produces 107 valid review packages (99 assessed, 8 intake rejections by design). Next: the evaluation write-up and the thesis text (final submission 5 Jan 2027).
 
 ## Contact
-Code is available on request until the front end is ready for public testing.
+The source code, company data and test deals are in a private repository; access is available to the supervisor and examiners on request.
