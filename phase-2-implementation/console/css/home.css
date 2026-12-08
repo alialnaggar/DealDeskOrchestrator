@@ -1,0 +1,56 @@
+/* Home page (the welcome block and the list of checked deals) and the top of the run page. Loaded after motion.css; tokens only. */
+
+.btn.big{min-height:52px;padding:0 var(--s6);font-size:var(--t-md);font-weight:600}
+
+/* ---- welcome ----------------------------------------------------------------------------------------------------------- */
+.welcome{margin:var(--s5) 0 var(--s7);max-width:760px}
+.welcome h1{font-size:var(--t-h1);max-width:none;text-wrap:balance}
+.welcome-intro{margin-top:var(--s4);font-size:var(--t-lg);line-height:1.55;color:var(--ink2);max-width:62ch}
+.welcome-act{display:flex;align-items:center;gap:var(--s5) var(--s6);flex-wrap:wrap;margin-top:var(--s6)}
+.welcome-steps{display:flex;gap:var(--s3) var(--s5);flex-wrap:wrap;margin:0;padding:0;list-style:none;color:var(--ink2);font-size:var(--t-sm)}
+.welcome-steps li{display:inline-flex;align-items:center;gap:var(--s2)}
+.stepn{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--line3);border-radius:50%;font:500 var(--t-xs) var(--mono);color:var(--ink2)}
+
+/* ---- deals already checked ---------------------------------------------------------------------------------------------- */
+.checked{border-top:1px solid var(--line);padding-top:var(--s6)}
+.checked h2{font-size:var(--t-h3);letter-spacing:-.01em}
+.checked-hint{margin:var(--s1) 0 var(--s4);color:var(--ink3);font-size:var(--t-sm)}
+@media (min-width:641px){
+  .queue-table td{padding-block:var(--s3)}
+  .queue-table td.c-id{padding-right:var(--s6)}
+}
+.queue-table td.c-customer{color:var(--ink2)}
+
+/* ---- run page: top block ------------------------------------------------------------------------------------------------ */
+.run-top{margin:var(--s2) 0 var(--s5)}
+.run-top .eyebrow{margin-bottom:var(--s1)}
+.run-title{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s5);flex-wrap:wrap}
+.run-title h1{font-size:var(--t-h2);line-height:1.25;letter-spacing:-.018em;max-width:none}
+.run-title p{margin-top:var(--s2);font-size:var(--t-md);line-height:1.55;color:var(--ink2);max-width:62ch}
+
+.outcome{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s5);align-items:center;margin:0 0 var(--s5);border-radius:var(--r-m)}
+.oshape{display:inline-flex;width:44px;height:44px;color:var(--c,var(--ink3))}
+.oshape svg{width:44px;height:44px}
+.outcome h1{font-size:var(--t-h2);line-height:1.25;letter-spacing:-.018em;max-width:none}
+.outcome .obody p{margin-top:var(--s2);font-size:var(--t-md);line-height:1.55;color:var(--ink2);max-width:62ch}
+.outcome .obody .oproblem{color:var(--ink);font-weight:500}
+.outcome.o-ready{--c:var(--ok);border-color:var(--ok-line)}
+.outcome.o-needs_correction{--c:var(--warn-dot);background:var(--warn-bg);border-color:var(--warn-line)}
+.outcome.o-cannot_confirm{--c:var(--unk)}
+.outcome.o-failed,.outcome.o-stopped{--c:var(--crit);border-color:var(--crit-line)}
+
+@media (max-width:900px){
+  .welcome h1{font-size:var(--t-h2)}
+  .btn.big{min-height:52px}
+  .outcome .btn.big{min-height:52px}
+}
+@media (max-width:640px){
+  .welcome{margin:var(--s3) 0 var(--s6)}
+  .welcome-act{display:grid;gap:var(--s4)}
+  .welcome-act .btn.big{width:100%}
+  .welcome-steps{display:grid;gap:var(--s2)}
+  .outcome{grid-template-columns:auto minmax(0,1fr);gap:var(--s4);align-items:start}
+  .outcome .oaction{grid-column:1 / -1}
+  .outcome .oaction .btn{width:100%}
+  .run-title .btn{min-height:44px}
+}

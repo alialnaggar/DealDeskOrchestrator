@@ -6,6 +6,7 @@ import {esc, eur, pct, when, day, dataAsOf, ms, pill, opill, aiTag, hero, crumb,
 import {matrixHTML, exactRounds} from './matrix.js';
 import {state} from './store.js';
 import {stagger, revealOnce, packageScroll} from './motion.js';
+import {MEASURE, finalMeters, watchMeters} from './meters.js';
 import {codeHTML, sentenceHTML, phraseOf, lookup, withNames} from './labels.js';
 
 /* ---- loading ---------------------------------------------------------------------------------------------- */
@@ -56,7 +57,15 @@ const words = pkg => Object.fromEntries(((pkg.wording && pkg.wording.items) || [
 const said = (w, id, fallback) => (w[id] ? {t: w[id].text, ai: w[id].source === 'ai'} : {t: fallback, ai: false});
 const textHTML = x => sentenceHTML(x.t) + (x.ai ? aiTag : '');
 
-const outcomeOf = pkg => (pkg.run.run_state === 'run_failed' ? 'failed' : OUTCOME[pkg.run.outcome]);
+export const outcomeOf = pkg => (pkg.run.run_state === 'run_failed' ? 'failed' : OUTCOME[pkg.run.outcome]);
+/* The first problem of a needs-correction package, in the package's own words (AI wording only if the package holds it). */
+export function firstProblem(pkg) {
+  const p = pkg && pkg.problems && (pkg.problems.fixable || [])[0];
+  if (!p) return null;
+  const w = said(words(pkg), p.id, p.explanation);
+  return w.t ? w : null;
+}
+
 const HEADING = {ready: 'Ready for approval.', needs_correction: 'Needs correction.', cannot_confirm: 'Cannot confirm.', failed: 'The run failed. There is no assessment for this deal.'};
 
 export function resultHero(pkg, id, where) {
@@ -71,8 +80,10 @@ function gaugeHTML(g) {
   const pc = v => Math.min(100, v / max * 100);
   const unknown = g.exposure === null;
   const zone = unknown ? 'unk' : g.zone;
-  return `<div class="viz"><div class="viz-top"><span>${esc(g.label)}</span><strong>${unknown ? 'Cannot be computed' : eur(g.exposure)}</strong></div>
-  <div class="gauge ${zone}"><div class="zones"><i style="width:${pc(limit)}%"></i><i style="width:${pc(cap) - pc(limit)}%"></i><i style="flex:1"></i></div>${unknown ? '' : `<div class="fill" style="--w:${pc(Number(g.exposure))}%"></div>`}<span class="mark" style="left:${pc(limit)}%"><em class="up">Limit ${eur(g.limit)}</em></span><span class="mark" style="left:${pc(cap)}%"><em class="dn">Cap ${eur(g.cap)}</em></span></div></div>`;
+  const lp = pc(limit), cp = pc(cap);
+  return `<div class="viz meter" data-limit="${lp}" data-cap="${cp}"><div class="viz-top"><span><b class="vtitle">${esc(MEASURE.credit)}</b></span><strong>${unknown ? 'Cannot be computed' : eur(g.exposure)}</strong></div>
+  <div class="gauge ${zone}"><div class="zones"><i style="width:${lp}%"></i><i style="width:${cp - lp}%"></i><i style="flex:1"></i></div>${unknown ? '' : `<div class="fill" style="--w:${pc(Number(g.exposure))}%"></div>`}<span class="mark limit" style="left:${lp}%"></span><span class="mark cap" style="left:${cp}%"></span></div>
+  <div class="glabels" data-rows="2"><span class="glead limit" style="left:${lp}%"></span><span class="glead cap" style="left:${cp}%"></span><span class="glab limit" style="left:${lp}%">Limit ${eur(g.limit)}</span><span class="glab cap" style="left:${cp}%">Cap ${eur(g.cap)}</span></div></div>`;
 }
 
 const BAND = {routine: 'Routine', director: 'Sales Director', vp: 'VP Sales', above_cap: 'Above cap'};
@@ -80,7 +91,7 @@ function ladderHTML(l) {
   const a = Number(l.director_pct), b = Number(l.vp_pct), c = Number(l.cap_pct), max = c * 1.2;
   const pc = v => v / max * 100;
   const w = [pc(a), pc(b) - pc(a), pc(c) - pc(b)], names = ['Routine', 'Sales Director', 'VP Sales'];
-  return `<div class="viz"><div class="viz-top"><span>${esc(l.label)}, line ${esc(l.line)}</span><strong>${pct(l.discount_pct)} <span class="muted small">${esc(BAND[l.band])}</span></strong></div><div class="ladderwrap"><div class="ladder">${w.map(x => `<span style="width:${x}%"></span>`).join('')}<span style="flex:1"></span><div class="pin" style="--to:${Math.min(100, pc(Number(l.discount_pct)))}%"></div></div></div><div class="ladlbl">${w.map((x, i) => `<span style="width:${x}%">${names[i]}</span>`).join('')}<span style="flex:1">Above cap</span></div></div>`;
+  return `<div class="viz"><div class="viz-top"><span><b class="vtitle">${esc(MEASURE.discount)}</b> <span class="vtag">Line ${esc(l.line)}</span></span><strong>${pct(l.discount_pct)} <span class="muted small">${esc(BAND[l.band])}</span></strong></div><div class="ladderwrap"><div class="ladder">${w.map(x => `<span style="width:${x}%"></span>`).join('')}<span style="flex:1"></span><div class="pin" style="--to:${Math.min(100, pc(Number(l.discount_pct)))}%"></div></div></div><div class="ladlbl">${w.map((x, i) => `<span style="width:${x}%">${names[i]}</span>`).join('')}<span style="flex:1">Above cap</span></div></div>`;
 }
 
 /* ---- changes ------------------------------------------------------------------------------------------------ */
@@ -105,6 +116,7 @@ const STOP_TEXT = {not_started: '', no_safe_alternative: 'The system found no sa
 const isNum = s => /^[€\d][\d.,%€\s]*$/.test(String(s).trim());
 
 const SHAPE = OSHAPE;
+const READY = 'Ready-to-send message';
 const sec = (id, eyebrow, title, note, body) => `<section class="pk-sec sectionhold" id="${id}"><div class="pk-head"><div><span class="eyebrow">${eyebrow}</span><h2>${title}</h2></div>${note ? `<span class="pk-note">${note}</span>` : ''}</div>${body}</section>`;
 const dl = (k, v, num) => `<div><dt>${esc(k)}</dt><dd${num ? ' class="num"' : ''}>${v}</dd></div>`;
 
@@ -121,13 +133,13 @@ export function packageHTML(d) {
     const t = said(w, a.id, a.what);
     const mine = a.kind === 'approver' ? drafts.find(x => x.kind === 'approver_message' && x.to === a.who && !used.has(x.id)) : null;
     if (mine) used.add(mine.id);
-    return `<div class="action"><div class="who">${esc(a.who)}</div><div><div><b>${textHTML(t)}</b></div><div class="why">${sentenceHTML(a.why_label || a.why)}</div>${mine ? draftHTML(mine) : ''}</div></div>`;
+    return `<div class="action"><div class="who">${esc(a.who)}</div><div><div><b>${textHTML(t)}</b></div><div class="why">${sentenceHTML(a.why_label || a.why)}</div>${mine ? draftHTML(mine, READY) : ''}</div></div>`;
   }).join('');
   const others = drafts.filter(x => !used.has(x.id));
   const aiOn = state.drafts[id] && state.drafts[id].aiAsked;
   const draftNote = state.drafts[id] && state.drafts[id].aiNote ? notice(esc(state.drafts[id].aiNote), 'info') : '';
   const draftPanel = drafts.length ? sec('sec-messages', 'Ready to send', 'Drafted messages', `<button class="btn small" data-action="aidrafts" data-id="${esc(id)}">${aiOn ? 'Reword with AI again' : 'Reword with AI'}</button>`, `${draftNote}
-    <div class="stack">${others.map(x => `<div class="pk-item"><div class="row" style="justify-content:space-between"><b>To: ${esc(x.to)}</b><span class="muted small">${esc(x.kind.replace(/_/g, ' '))}</span></div>${draftHTML(x, true)}</div>`).join('') || '<p class="muted">Messages to approvers are inside the actions above.</p>'}</div>`) : '';
+    <div class="stack">${others.map(x => `<div class="pk-item">${draftHTML(x, x.kind.replace(/_/g, ' '))}</div>`).join('') || '<p class="muted">Messages to approvers are inside the actions above.</p>'}</div>`) : '';
 
   const problems = (pkg.problems.fixable.length || pkg.problems.could_not_confirm.length) ? sec('sec-problems', 'What is wrong', 'Problems, grouped by root cause', '', `
     ${pkg.problems.fixable.map(p => {
@@ -159,26 +171,48 @@ export function packageHTML(d) {
       ${matrix}`);
   }
 
-  const gauges = numbers ? numbers.gauges.map(gaugeHTML).join('') + numbers.ladders.map(ladderHTML).join('') : '';
-  const numbersPanel = gauges ? sec('sec-numbers', 'How close to the limits', 'Numbers at a glance', `Limits for ${esc(h.sales_region || 'this region')}`, `<div class="vizgrid">${gauges}</div>`) : '';
+  const fin = finalMeters(numbers);
+  const gauges = fin ? `<h3 class="pk-sub">${esc(fin.label)}</h3><div class="vizgrid">${fin.gauges.map(gaugeHTML).join('')}${fin.ladders.map(ladderHTML).join('')}</div>` : '';
+  const numbersPanel = gauges ? sec('sec-numbers', 'How close to the limits', 'Numbers at a glance', `Limits for ${esc(h.sales_region || 'this region')}`, gauges) : '';
 
   const checks = pkg.findings.map((c, i) => `<div class="checkcard"><div class="row"><h3>${i + 1}. ${esc(c.title)}</h3>${pill(STATUS[c.result] || 'error')}</div><p>${sentenceHTML(c.explanation)}</p>${(c.evidence || []).map(e => `<div class="finding"><span>${sentenceHTML(e.label)}</span>${e.detail ? `<span class="calc">${sentenceHTML(e.detail)}</span>` : ''}<div class="refs">${refPill(e.id, map)}${e.line_id ? refPill(e.line_id, map) : ''}</div></div>`).join('')}</div>`).join('');
 
+  /* Every round the package and the stored numbers hold. The package keeps the full findings of the original deal and of the verified
+     corrected deal; for the rounds between it keeps only the check where the chain stopped and the ids of its failing items, and the
+     stored numbers keep one result per check for every round. Nothing is made up for a round that is not stored. */
+  const later = numbers ? numbers.rounds.filter(r => r.round > 0) : [];
+  const roundRows = r => {
+    const log = (cand && cand.round_log || []).find(e => e.round === r.round) || {};
+    const isFinal = suggested && r.round === cand.rounds;
+    return CHECKS.map(c => {
+      const v = r.checks && r.checks[c];
+      if (!v) return `<div class="resrow">${pill('error')}<span><b>${esc(ROW_TITLE[c])}.</b> The candidate could not be checked</span></div>`;
+      const ids = isFinal && suggested.chain.checks[c] ? suggested.chain.checks[c].findings.filter(f => f.result !== 'information').map(f => f.id)
+        : (log.stopped_at === c ? log.finding_ids || [] : []);
+      return `<div class="resrow">${pill(STATUS[v.result] || 'error')}<span><b>${esc(ROW_TITLE[c])}.</b> ${v.counted ? (ids.map(codeHTML).join(', ') || 'No item.') : ''}</span></div>`;
+    }).join('');
+  };
+  const rounds = later.length ? `<h3 class="pk-sub">${esc(numbers.rounds[0].label)}</h3>${checks}${later.map(r => `<h3 class="pk-sub" id="round-${r.round}">${esc(r.label)}</h3>${roundRows(r)}`).join('')}` : checks;
+
   const timeline = pkg.run_record.timeline.map(t => `<li class="${t.step === 'candidate_round' ? 'round' : t.status === 'completed' ? 't-pass' : t.status === 'failed' ? 't-error' : ''}"><span>${esc(t.label)}</span><span class="when">${esc(ms(t.duration_ms))}</span>${t.produced || t.note ? `<span class="tn">${sentenceHTML([t.produced, t.note].filter(Boolean).join('. '))}</span>` : ''}</li>`).join('');
 
-  const nav = [['sec-actions', 'Actions'], gauges ? ['sec-numbers', 'Numbers'] : null, problems ? ['sec-problems', 'Problems'] : null, candidate ? ['sec-candidate', suggested ? 'Corrected deal' : 'Repair attempts'] : null, drafts.length ? ['sec-messages', 'Messages'] : null, ['sec-findings', 'Findings by check'], ['sec-trace', 'Run record']].filter(Boolean);
+  const nav = [problems ? ['sec-problems', 'Problems'] : null, gauges ? ['sec-numbers', 'Numbers'] : null, candidate ? ['sec-candidate', suggested ? 'Corrected deal' : 'Repair attempts'] : null, ['sec-actions', 'Actions'], drafts.length ? ['sec-messages', 'Messages'] : null, ['sec-findings', 'Findings by check'], ['sec-trace', 'Run record']].filter(Boolean);
+  const resultsTarget = gauges ? 'sec-numbers' : candidate ? 'sec-candidate' : 'sec-findings';
   const resub = numbers && (suggested || numbers.original_deal) ? `<button class="btn" data-action="resubmit" data-id="${esc(id)}">${suggested ? 'Resubmit corrected deal' : 'Resubmit this deal'}</button>` : '';
   const missing = numbers ? '' : '<p class="pk-empty">The limits and the results by round could not be loaded. <button class="btn small" data-action="retry">Load them again</button></p>';
   return `<div class="pk"><div id="readprog" aria-hidden="true"></div>${crumb('Review package')}
   <div class="pk-bar" aria-hidden="true"><span class="pk-bar-id">${esc(h.deal_id)}</span><span class="pk-bar-sep"></span><span class="pk-bar-cust">${esc(h.customer_name)}</span><span class="pk-bar-sep"></span><span class="pk-bar-st o-${o}">${SHAPE[o] || ''}<span>${esc(OLABEL[o] || o)}</span></span></div>
   <div class="pk-top"><div class="pk-who"><span class="eyebrow"><span class="pk-id">${esc(h.deal_id)}</span> / Review package</span><h1 class="pk-status o-${o}">${SHAPE[o] || ''}<span>${esc(HEADING[o])}</span></h1></div><div class="pk-pill">${opill(o)}</div></div>
-  <div class="pk-lede"><div class="pk-out">${sentenceHTML(pkg.summary.outcome_sentence)}</div><div class="pk-next"><b>Next step.</b> ${sentenceHTML(pkg.summary.next_step_sentence)}</div>${resub}</div>
+  <div class="pk-lede"><div class="pk-out">${sentenceHTML(pkg.summary.outcome_sentence)}</div></div>
+  <div class="pk-jump"><div class="pk-jump-main"><button class="btn outline" data-scroll="${resultsTarget}">Jump to results</button><button class="btn outline" data-scroll="sec-actions">Jump to actions</button>${resub}</div>
+  <div class="journey" role="group" aria-label="Jump to a section">${nav.map(n => `<button class="chip" data-scroll="${n[0]}">${n[1]}</button>`).join('')}</div></div>
   <dl class="summary">${dl('Customer', esc(h.customer_name) + ' (' + esc(h.customer_id) + ')')}${dl('Sales region', esc(h.sales_region))}${dl('Destination', `<span class="mono">${esc(h.destination)}</span>`)}${dl('Requested date', day(h.requested_date), true)}${total ? dl('Deal value', `<b>${eur(total)}</b>`, true) : ''}${item ? dl('Submitted', esc(when(item.submitted_at)), true) : ''}${dl('Company data as of', dataAsOf(h.data_as_of), true)}${dl('Rule set', codeHTML(h.rule_set))}</dl>
+  ${problems}
   ${missing}
-  <div class="journey" role="group" aria-label="Jump to a section">${nav.map(n => `<button class="chip" data-scroll="${n[0]}">${n[1]}</button>`).join('')}</div>
-  ${sec('sec-actions', 'What to do', 'Actions', 'Roles, not people', `${actions || '<p class="muted">No action is needed.</p>'}${pkg.notes.length ? `<p class="muted small" style="margin-top:14px">${pkg.notes.map(sentenceHTML).join(' ')}</p>` : ''}`)}
-  ${numbersPanel}${problems}${candidate}${draftPanel}
-  ${sec('sec-findings', 'How each check ended', 'Findings by check', 'In the order the checks run', checks)}
+  ${numbersPanel}${candidate}
+  ${sec('sec-actions', 'What to do', 'Actions', 'Roles, not people', `<div class="pk-next"><b>Next step.</b> ${sentenceHTML(pkg.summary.next_step_sentence)}</div>${actions || '<p class="muted">No action is needed.</p>'}${pkg.notes.length ? `<p class="muted small" style="margin-top:14px">${pkg.notes.map(sentenceHTML).join(' ')}</p>` : ''}`)}
+  ${draftPanel}
+  ${sec('sec-findings', 'How each check ended', 'Findings by check', 'In the order the checks run', rounds)}
   ${sec('sec-trace', 'How the run went', 'Run record', `Built from the one trace of this run${pkg.run_record.summary ? ` · ${esc(pkg.run_record.summary.steps_completed ?? pkg.run_record.summary.steps ?? '')} steps, ${esc(pkg.run_record.summary.candidate_rounds ?? '')} repair rounds` : ''}`, `<ol class="timeline">${timeline}</ol>`)}
   <button class="btn primary fab" data-action="chat"><svg class="fab-glyph" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5a2 2 0 012-2h7a2 2 0 012 2v5a2 2 0 01-2 2H7l-3 2.2v-2.2h0a1.5 1.5 0 01-1.5-1.5z"/><path d="M5.5 6.5h5M5.5 8.8h3"/></svg>Ask about this package</button></div>`;
 }
@@ -192,6 +226,7 @@ export function initPackage() {
   const place = () => root.style.setProperty('--pk-top', (bar ? bar.offsetHeight : 0) + 'px');
   place();
   window.addEventListener('resize', place);
+  watchMeters();
   const secs = [...root.querySelectorAll('.pk-sec')];
   const bars = [...root.querySelectorAll('.viz')];
   stagger(root.querySelectorAll('.timeline li'), 24);
@@ -214,9 +249,30 @@ function growBar(viz) {
 
 const introResult = trace => ((trace || []).find(e => e.event === 'intake') || {attrs: {}}).attrs.result;
 
-function draftHTML(x, bare) {
-  const body = `<div class="msgbody">${sentenceHTML(x.text)}${x.source === 'ai' ? aiTag : ''}</div><div class="row" style="margin-top:8px"><button class="btn small" data-action="copy" data-text="${esc(x.text)}">Copy message</button>${(x.references || []).length ? `<span class="muted small">References: ${x.references.map(codeHTML).join(', ')}</span>` : ''}</div>`;
-  return bare ? body : `<details class="msg"><summary>Ready-to-send message</summary>${body}</details>`;
+/* A message is cut into lines for reading only: after a sentence, and after a lead-in that ends with a colon. The words are the stored words. */
+export function messageLines(text) {
+  const out = [];
+  String(text ?? '').split(/(?<=[.!?])\s+/).forEach(piece => {
+    const m = /^(.+?):\s+(?=\S)/.exec(piece);
+    const lead = m && (m[1].trim().split(/\s+/).length >= 3 || /^what changed$/i.test(m[1].trim()));
+    if (lead) { out.push(m[0].trim()); out.push(piece.slice(m[0].length)); } else out.push(piece);
+  });
+  return out.filter(l => l.trim());
+}
+
+const FOLD_AT_END = /\s*<details class="fold">.*<\/details>$/s;
+function linesHTML(text) {
+  const tail = FOLD_AT_END.exec(sentenceHTML(text));
+  const lines = messageLines(text).map(l => {
+    const cls = /\bonly if\b/i.test(l) ? ' cond' : /:$/.test(l) ? ' lead' : '';
+    return `<p class="mline${cls}">${sentenceHTML(l).replace(FOLD_AT_END, '')}</p>`;
+  }).join('');
+  return lines + (tail ? `<p class="mline">${tail[0].trim()}</p>` : '');
+}
+
+function draftHTML(x, subject) {
+  const email = `<div class="email"><dl class="email-head"><div><dt>To</dt><dd>${esc(x.to)}</dd></div><div><dt>Subject</dt><dd>${esc(subject)}</dd></div></dl><div class="msgbody">${linesHTML(x.text)}${x.source === 'ai' ? aiTag : ''}</div></div><div class="row" style="margin-top:8px"><button class="btn small" data-action="copy" data-text="${esc(x.text)}">Copy message</button>${(x.references || []).length ? `<span class="muted small">References: ${x.references.map(codeHTML).join(', ')}</span>` : ''}</div>`;
+  return subject === READY ? `<details class="msg"><summary>${READY}</summary>${email}</details>` : email;
 }
 
 /* ---- failed, stopped, rejected ---------------------------------------------------------------------------------- */

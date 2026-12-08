@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deal Desk Review Console</title>
+<title>Deal Desk</title>
 <script src="/console/theme.js"></script>
 <link rel="stylesheet" href="/console/console.css">
 <link rel="stylesheet" href="/console/css/queue.css">
@@ -13,13 +13,15 @@
 <link rel="stylesheet" href="/console/css/polish.css">
 <link rel="stylesheet" href="/console/css/glass.css">
 <link rel="stylesheet" href="/console/css/motion.css">
+<link rel="stylesheet" href="/console/css/home.css">
+<link rel="stylesheet" href="/console/css/flow.css">
+<link rel="stylesheet" href="/console/css/meter.css">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#queue"><span class="brandmark">DD</span><span>DEAL DESK<small>Review console</small></span></a>
-  <nav class="nav" aria-label="Main"><button class="kbd" data-action="palette" aria-label="Open search"><span>Search</span><kbd>/</kbd></button><button class="theme-toggle" data-action="theme" aria-label="Colour theme: switch between dark and light" title="Colour theme"><svg class="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 0 1 6.4 2.5a5.5 5.5 0 1 0 7.1 7.1z"/></svg><svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button><a href="#queue" id="nav-queue">Deal queue <span class="count" id="qcount"></span></a><a href="#new" id="nav-new" class="header-action">New deal</a></nav></header>
+  <nav class="nav" aria-label="Main"><button class="kbd" data-action="palette" aria-label="Open search"><span>Search</span><kbd>/</kbd></button><button class="theme-toggle" data-action="theme" aria-label="Colour theme: switch between dark and light" title="Colour theme"><svg class="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.5 5.5 0 0 1 6.4 2.5a5.5 5.5 0 1 0 7.1 7.1z"/></svg><svg class="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg></button><a href="#new" id="nav-new" class="header-action">New deal</a></nav></header>
 <main id="main" tabindex="-1"></main>
 <div id="palette" role="dialog" aria-modal="true" aria-label="Search"><div class="pbox"><input id="pq" aria-label="Search deals and commands" placeholder="Search deals, or type a command" autocomplete="off"><ul class="plist" id="plist" role="listbox"></ul><div class="phint">Arrow keys to move, Enter to open, Esc to close</div></div></div>
-<footer>Connected to the local Deal Desk backend on this computer. Every outcome comes from the rule checks; AI only words text and answers questions, and is marked where it did.</footer>
 <aside class="drawer" id="drawer" aria-label="Ask about this package" aria-hidden="true"></aside>
 <script type="module" src="/console/js/app.js"></script>
 </body>

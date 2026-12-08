@@ -1,0 +1,25 @@
+/* The credit meter of "Numbers at a glance": value bar, limit tick, cap tick, and their labels (js/meters.js places the labels).
+   Three forms that differ in shape, not only in colour: a filled bar (the value), a solid line (the limit), a dashed line (the cap). Tokens only. */
+
+.pk .viz.meter{padding-bottom:var(--s3)}
+.meter .vtitle{font-weight:600}
+.vtag{margin-left:var(--s2);font:var(--t-xs) var(--mono);color:var(--ink2)}
+.viz-top>span{min-width:0}
+
+.gauge .mark.limit{border-left:2px solid var(--ink);margin-left:-1px}
+.gauge .mark.cap{top:-11px;bottom:-11px;border-left:2px dashed var(--ink);margin-left:-1px}
+
+.glabels{position:relative;margin-top:var(--s3);height:26px}
+.glabels[data-rows="2"]{height:50px}
+.glab{position:absolute;top:5px;white-space:nowrap;font:var(--t-xs)/18px var(--mono);color:var(--ink2)}
+.glabels[data-rows="2"] .glab.cap{top:29px}
+.glabels:not([data-fit]) .glab.limit{transform:translateX(-100%)}
+.glead{position:absolute;width:0}
+.glead.limit{top:-5px;height:10px;border-left:1px solid var(--ink2)}
+.glead.cap{top:-1px;height:6px;border-left:1px dashed var(--ink2)}
+.glabels[data-rows="2"] .glead.cap{height:30px}
+
+@media (prefers-reduced-motion:no-preference){
+  .glabels{transition:opacity var(--dur) var(--ease-out) 500ms}
+  .motion .pk .viz:not(.in) .glabels{opacity:0}
+}

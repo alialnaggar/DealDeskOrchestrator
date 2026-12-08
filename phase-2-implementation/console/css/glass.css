@@ -143,10 +143,3 @@
 }
 /* a quiet empty queue: one soft panel with a hairline, the sentence and the one action */
 .queue-empty{padding:var(--s6) var(--s5);border:1px dashed var(--line2);border-radius:var(--r-l);background:var(--surface)}
-/* phones: the five-step strip names keep a visible gap */
-@media (max-width:520px){
-  #runbody .pipe-panel{padding-inline:var(--s1)}
-  .pipe-nodes,#runbody .pipe-nodes{column-gap:2px;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.05fr) minmax(0,.85fr) minmax(0,1fr)}
-  .pnode{letter-spacing:-.01em}
-  .pnode>span:last-child{padding-inline:0}
-}

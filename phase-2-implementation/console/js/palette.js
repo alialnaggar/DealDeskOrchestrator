@@ -12,7 +12,7 @@ export const setTheme = t => {
 export const toggleTheme = () => setTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
 
 function itemsFor(q) {
-  const base = [['New deal', 'Open the deal form', () => { location.hash = 'new'; }], ['Deal queue', 'Go to the queue', () => { location.hash = 'queue'; }],
+  const base = [['New deal', 'Open the deal form', () => { location.hash = 'new'; }], ['Home', 'Go to the queue', () => { location.hash = 'queue'; }],
     ['Theme: Dark', 'Switch colours', () => setTheme('dark')], ['Theme: Light', 'Switch colours', () => setTheme('light')]];
   const deals = (state.rows || []).map(r => [`${r.dealId}  ${r.customerName || r.customerId || ''}`, OLABEL[r.status] || r.status, () => { location.hash = (r.status === 'running' ? 'run-' : 'deal-') + r.id; }, r.status]);
   const all = base.concat(deals), t = q.trim().toLowerCase();

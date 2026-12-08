@@ -66,7 +66,7 @@ export const newKey = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/
 export const tile = (k, v) => `<div><span>${esc(k)}</span><strong>${v}</strong></div>`;
 
 export const hero = (o, eyebrow, h, reason, next, btn) => `<section class="panel hero reveal o-${o}"><div class="hero-top"><div><span class="eyebrow">${eyebrow}</span><h1>${h}</h1></div><div class="hero-side">${opill(o)}</div></div><p class="lede">${reason}</p>${next ? `<div class="next"><span>${next}</span>${btn || ''}</div>` : ''}</section>`;
-export const crumb = t => `<div class="crumb"><a href="#queue"><span class="arr" aria-hidden="true">←</span> Deal queue</a> / ${t}</div>`;
+export const crumb = t => `<div class="crumb"><a href="#queue"><span class="arr" aria-hidden="true">←</span> Home</a> / ${t}</div>`;
 export const notice = (text, kind = '') => `<div class="banner ${kind}" role="${kind === 'info' ? 'status' : 'alert'}">${text}</div>`;
 
 export const outcomeText = o => ({ready_for_approval: 'ready for approval', needs_correction: 'needs correction', cannot_confirm: 'cannot confirm'}[o] || String(o ?? 'none'));

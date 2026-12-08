@@ -20,12 +20,6 @@
 #runbody .hero::before{display:none}
 #runbody .hero{padding-top:clamp(20px,3vw,32px)}
 
-/* 3. Run page five-step strip: labels keep clear of each other at 390 px. */
-@media (max-width:520px){
-  .pipe-panel{padding:var(--s3)}
-  .pipe-nodes{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .pnode>span:last-child{padding-inline:2px;overflow-wrap:anywhere}
-}
 
 /* 4. Package timeline dots: a shape for each status, same shapes as the queue (circle, diamond, triangle, dashed ring). */
 .timeline li.t-pass::after,.timeline li.t-fail::after,.timeline li.t-error::after,.timeline li.t-approval::after{background:var(--dot);border:0}
@@ -72,11 +66,6 @@ body:has(.fab){padding-bottom:calc(var(--s7) + var(--s5))}
 /* 11. Ladder labels keep a gap between neighbours. */
 .ladlbl span{padding-right:var(--s1)}
 
-/* 12. Five-step strip at 390 px: a step name is never broken inside a word. */
-@media (max-width:520px){
-  .pipe-nodes,#runbody .pipe-nodes{grid-template-columns:repeat(5,minmax(min-content,1fr))}
-  .pnode>span:last-child{overflow-wrap:normal;word-break:normal}
-}
 
 /* ---- card 10: last fixes from the judge ------------------------------------------------------------------------------- */
 
@@ -87,7 +76,6 @@ body:has(.fab){padding-bottom:calc(var(--s7) + var(--s5))}
 .pill.o-running{background:transparent;border-color:var(--line3)}
 .hero.o-running{--stripe:var(--line3)}
 .timeline li.round::after{--dot:var(--ink3);background:var(--ink3)}
-.pnode.st-running .dot{border-color:var(--ink2)}
 .step.done{border-color:var(--line2);background:transparent}
 .step.done svg{color:var(--ok)}
 .step.now{border-color:var(--line3)}
@@ -99,9 +87,11 @@ body:has(.fab){padding-bottom:calc(var(--s7) + var(--s5))}
 .pk-status.o-needs_correction svg{stroke-width:1.8}
 
 
-/* D. Phone width: the theme button keeps a 44 px target; the search key (a lone "/") steps aside. */
+/* D. Phone width: the theme button keeps a 44 px target; the search button shows its word, without the "/" key hint, at 44 px. */
 @media (max-width:520px){
-  .nav .kbd{display:none}
+  .nav .kbd{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 var(--s3)}
+  .nav .kbd span{display:inline}
+  .nav .kbd kbd{display:none}
   .nav .theme-toggle{display:inline-grid;width:44px;height:44px;min-width:44px;min-height:44px}
 }
 
@@ -120,3 +110,14 @@ body:has(.fab){padding-bottom:calc(var(--s7) + var(--s5))}
   .drawer{transform:none}
   #palette.open .pbox{animation:none}
 }
+
+/* ---- card 20 ------------------------------------------------------------------------------------------------------------ */
+
+/* Reduced motion: the check spinner is a still mark (the general rule would turn its endless spin into a flicker). */
+@media (prefers-reduced-motion:reduce){
+  .mcell.running .spin{animation:none;transform:none;width:8px;height:8px;margin:3px;border:0;background:var(--ink2)}
+}
+
+/* The two jump buttons of the package page are secondary: outlined, not filled. Primary blue is for the page's one main action. */
+.btn.outline{background:transparent;box-shadow:none;border-color:var(--line3)}
+@media (hover:hover){.btn.outline:hover{background:var(--hover);border-color:var(--ink3)}}

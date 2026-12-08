@@ -1,7 +1,8 @@
 /* The deal queue: the backend's list of this owner's assessments, plus the deals intake rejected in this tab. */
 
 import {api} from './api.js';
-import {esc, eur, when, OUTCOME, OLABEL, OSHAPE, ICON} from './util.js';
+import {esc, OUTCOME, OLABEL, OSHAPE, ICON} from './util.js';
+import {HOME} from './words.js';
 import {state, rejectedList} from './store.js';
 
 /* One row of the queue, from a backend item or a locally kept rejected deal. */
@@ -44,16 +45,17 @@ export function queueHTML(rows) {
   if (!shown.some(r => r.href === selectedGo)) selectedGo = null;
   const body = shown.map(r => `<tr class="qrow${r.href === selectedGo ? ' is-selected' : ''}" data-go="${esc(r.href)}">
     <td class="c-id"><a class="deal-id" href="#${esc(r.href)}">${esc(r.dealId)}</a>${r.rejected ? '<span class="sub">Kept in this browser tab only</span>' : ''}</td>
-    <td class="c-customer" title="${esc(r.customerName || '')}">${r.customerName ? esc(r.customerName) : (r.customerId ? 'Customer ' + esc(r.customerId) : 'Unknown')}<span class="sub">${esc(r.customerId)}</span></td>
-    <td class="c-region">${r.region ? esc(r.region) : '<span class="muted">Not known</span>'}</td>
-    <td class="num c-value">${r.value ? eur(r.value) : '<span class="muted">Not known</span>'}</td>
-    <td class="c-date">${esc(when(r.submitted))}</td><td class="c-status">${statusHTML(r)}</td></tr>`).join('');
+    <td class="c-customer" title="${esc(r.customerName || '')}">${r.customerName ? esc(r.customerName) : (r.customerId ? 'Customer ' + esc(r.customerId) : 'Unknown')}</td>
+    <td class="c-status">${statusHTML(r)}</td></tr>`).join('');
   const empty = rows.length
     ? '<div class="empty queue-empty"><p>No deals in this view.</p><button class="btn" data-filter="all">Show all deals</button></div>'
-    : '<div class="empty queue-empty"><p>No deals yet. Use “New deal” to submit one.</p><a class="btn primary" href="#new">New deal</a></div>';
-  return `<div class="page-head queue-head"><div><span class="eyebrow">Deal Desk / Review queue</span><h1>Every deal, one outcome each.</h1><p>The system's latest outcome for each deal you submitted. Open a deal to read its review package.</p></div></div>
+    : `<div class="empty queue-empty"><p>${esc(HOME.empty)}</p></div>`;
+  return `<section class="welcome"><h1>${esc(HOME.headline)}</h1><p class="welcome-intro">${esc(HOME.intro)}</p>
+  <div class="welcome-act"><a class="btn primary big" href="#new">${esc(HOME.button)}</a>
+  <ol class="welcome-steps">${HOME.steps.map((t, i) => `<li><span class="stepn" aria-hidden="true">${i + 1}</span><span>${esc(t)}</span></li>`).join('')}</ol></div></section>
+  <section class="checked"><h2>${esc(HOME.listTitle)}</h2><p class="checked-hint">${esc(HOME.listHint)}</p>
   <div class="filters" role="group" aria-label="Filter by outcome">${chips.map(([k, t]) => `<button class="chip" data-filter="${k}" aria-pressed="${state.filter === k}" data-outcome="${k}">${chipShape(k) ? `<span class="chipshape" aria-hidden="true">${chipShape(k)}</span>` : ''}${t}<b>${counts[k] || 0}</b></button>`).join('')}</div>
-  <div class="panel flush tablewrap queue-list">${body ? `<table class="queue-table"><thead><tr><th>Deal</th><th>Customer</th><th>Region</th><th class="num">Deal value</th><th>Submitted</th><th>Outcome</th></tr></thead><tbody>${body}</tbody></table>` : empty}</div>`;
+  <div class="panel flush tablewrap queue-list">${body ? `<table class="queue-table"><thead><tr><th>Deal</th><th>Customer</th><th>Outcome</th></tr></thead><tbody>${body}</tbody></table>` : empty}</div></section>`;
 }
 
 export const anyRunning = rows => rows.some(r => r.status === 'running');

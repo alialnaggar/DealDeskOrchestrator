@@ -1,8 +1,8 @@
-/* The results-by-round matrix and the five-step strip, drawn from a plain model:
+/* The results-by-round matrix, drawn from a plain model:
    rounds = [{label, pending, cells: {intake|configuration|...: {s, note}}}], s = one of
    pass | approval | fail | unknown | skip | cleared | error | running | na | (missing = not reached yet). */
 
-import {esc, ROWS, CHECKS, STATUS, ROW_TITLE, ROW_SHORT, ICON, pill} from './util.js';
+import {esc, ROWS, CHECKS, STATUS, ROW_TITLE, pill} from './util.js';
 
 export function cellHTML(c, flash) {
   if (!c || !c.s) return {html: '', cls: ' hidden'};
@@ -24,39 +24,7 @@ export function matrixHTML(rounds, flash) {
     }).join('');
     return `<div class="mcol ${round.enter ? 'enter' : ''}"><div class="mhead">${esc(round.label)}</div>${cells}</div>`;
   }).join('');
-  return `<div class="mtable">${labels}${cols}</div>`;
-}
-
-/* The strip shows the latest round that has cells. */
-export function pipeHTML() {
-  return `<section class="panel pipe-panel"><div class="pipe" id="pipe"><div class="pipe-line"><i id="pipefill"></i></div><div class="pulse" id="pulse"></div><div class="pipe-nodes">${ROWS.map((r, i) =>
-    `<div class="pnode" data-i="${i}"><span class="dot"></span><span>${esc(ROW_SHORT[r])}</span></div>`).join('')}</div><div class="pipe-note" id="pipenote" aria-live="polite"></div></div></section>`;
-}
-
-const NODE = {cleared: 'pass', na: 'pass'};      // a repair round does not repeat intake: the deal passed it once
-
-export function pipeUpdate(round, done, note) {
-  const nodes = document.querySelectorAll('.pnode');
-  let active = -1, last = -1;
-  ROWS.forEach((r, i) => {
-    const c = round && !round.pending ? (round.cells || {})[r] : null;
-    let st = c && c.s ? (NODE[c.s] || c.s) : 'idle';
-    if (st === 'running') active = i;
-    if (st !== 'idle' && st !== 'skip') last = i;
-    if (nodes[i]) {
-      nodes[i].className = 'pnode st-' + st;
-      nodes[i].querySelector('.dot').innerHTML = st === 'running' ? '' : (ICON[st] || '');
-    }
-  });
-  const pulse = document.querySelector('#pulse'), fill = document.querySelector('#pipefill');
-  const at = active >= 0 ? active : last;
-  if (pulse) {
-    pulse.classList.toggle('off', done || at < 0);
-    if (at >= 0) pulse.style.left = ((at + 0.5) / ROWS.length * 100) + '%';
-  }
-  if (fill) fill.style.transform = 'scaleX(' + (done ? 1 : (at > 0 ? at / (ROWS.length - 1) : 0)) + ')';
-  const n = document.querySelector('#pipenote');
-  if (n) n.textContent = note || '';
+  return `<div class="mtable" style="--n:${rounds.length}">${labels}${cols}</div><div class="mfade" aria-hidden="true"></div>`;
 }
 
 /* The same matrix from the stored per-round results (shown once the run has ended). */

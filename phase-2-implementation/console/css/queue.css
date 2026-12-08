@@ -49,10 +49,6 @@ i.qshape{width:10px;height:10px;margin:3px;box-sizing:border-box;background:var(
 
 /* ---- run page ---------------------------------------------------------------------------------------------------------- */
 #runbody .panel{box-shadow:none;border-radius:var(--r-m)}
-#runbody .pipe-panel{padding-block:var(--s4)}
-#runbody .pulse{display:none}
-#runbody .pnode.st-running .dot{box-shadow:none;border-width:2px}
-#runbody .pipe-note{font-size:var(--t-sm);text-align:left}
 #runbody .pill{border-radius:var(--r-m)}
 #runbody .banner{border-left-width:1px;border-radius:var(--r-m)}
 #runnote .banner{display:flex;gap:var(--s3);align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -70,16 +66,11 @@ i.qshape{width:10px;height:10px;margin:3px;box-sizing:border-box;background:var(
   .queue-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   /* one card per deal: deal id and outcome on the first line; customer with its id, and the value, below; region and date last.
      The right column has one fixed width, so the outcome, the value and the date start at the same x on every row. */
-  .queue-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) 152px;grid-template-areas:"id status" "cust value" "region date";align-items:start;gap:var(--s1) var(--s3);padding:var(--s3) var(--s1);border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--stick) + 8px)}
+  .queue-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id id" "cust status";align-items:center;gap:var(--s1) var(--s3);padding:var(--s3) var(--s2);border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--stick) + 8px)}
   .queue-table td,.queue-table tbody tr:last-child td{display:block;padding:0;border:0;width:auto;min-height:0}
   .queue-table td.c-id{grid-area:id;width:auto;white-space:normal;overflow-wrap:anywhere}
-  .queue-table td.c-status{grid-area:status;width:auto}
+  .queue-table td.c-status{grid-area:status;width:auto;justify-self:end}
   .queue-table .c-customer{grid-area:cust;white-space:normal;overflow-wrap:anywhere;line-height:1.35;color:var(--ink2)}
-  .queue-table .c-customer .sub{display:block}
-  .queue-table td.c-region{grid-area:region;color:var(--ink2);font-size:var(--t-xs)}
-  .queue-table td.c-value{grid-area:value;text-align:left}
-  .queue-table .c-date{grid-area:date;font-size:var(--t-xs)}
-  .queue-table .c-id .sub{display:block}
   .queue-table .deal-id{display:inline-flex;align-items:center;min-height:32px}
 }
 

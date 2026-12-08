@@ -120,3 +120,33 @@ Left:
 - Ask pill: below 1600 px it is a solid bar docked at the foot of the window and the page keeps room under its last row. A reference (`.ref`) shows its longer text on focus or tap (CSS only, no page words added).
 - Status shapes: circle with tick (ready), diamond with "!" (needs correction), dashed circle with "?" (cannot confirm), triangle with "!" (failed); the same shapes on queue rows, queue filter chips and command-bar deal items.
 - Top bar: worst-case text contrast with no blur, over white or black behind, is 5.51:1 dark and 6.16:1 light (`overhaul/topbar_contrast.py`).
+
+## Part 5: cards 17A, 17B and 18 (branch work/overhaul-final-3)
+
+### Home page (`#queue`)
+- Top to bottom: welcome block (headline and one line), one big primary button "Submit a new deal" with three small numbered steps, then "Deals already checked" with its hint line, the filter chips and the list. All words are in `js/words.js` (draft wording, one place).
+- A list row is the deal id, the customer and the outcome word with its status shape. Intake-rejected deals also show "Kept in this browser tab only". No region, value or date column.
+- On phones the button is full width, the steps stack, and each row is the id on its own line with customer and outcome below it.
+- The header has no "Deal queue" button; the brand links home. The back link on the run and package pages says "Home" (so does the command-bar entry).
+
+### Run page (`#run-…`)
+- Title and description follow the check that is running ("Checking <customer>: <check>", one sentence about what that check looks at). When the run ends, the top block becomes the outcome block: title with the customer and the outcome in plain words, one sentence, the button "Open review package" (or "Open run record"). No auto-scroll. Never "Running", "Live run" or "Checking" after the end.
+- Needs correction: amber panel with the diamond; the one-line problem is the first problem of the package that is already loaded for the result (its own wording, AI-marked if AI worded it). Without a problem entry the generic outcome sentence stays.
+- The steps are an animated pipeline (`js/flow.js`, `css/flow.css`): one node per check (Intake and the four checks), a line between nodes that fills once the check before it has ended without stopping the chain, a soft pulse on the node being worked on, and a shape that draws itself by stroke when its check ends: circle with tick (pass), rounded square "!" (pass, approval needed), triangle "!" (fail or error), dashed circle "?" (cannot confirm, drawn through a mask), dash (not assessed). Plain SVG and CSS; the movement lives only in `@media (prefers-reduced-motion:no-preference)`; with reduced motion the shapes just appear. Vertical below 640 px. Each node carries its status word for screen readers.
+- When the run has ended the pipeline shows the original deal's round (it matches the outcome); the repair-rounds table below is unchanged and shows every round.
+
+### Package page
+- Order of the top block: heading, outcome sentence, "Jump to results", "Jump to actions", "Resubmit …", then the section chips. Section order: details, problems, numbers, corrected deal, actions, messages, findings by check, run record. The "Next step." sentence sits at the top of Actions. Messages carry an email frame (To, Subject). Findings by check show "Original deal" and "Repair round N" heads when rounds are stored.
+
+### Rules kept
+Hover rules inside `(hover:hover)`, movement only without reduced motion, solid surfaces for the chat panel, title bar, Ask pill and command bar, nothing loaded from outside, no library, no build step. Tests: `tests/design.test.mjs`, `tests/run_page.test.mjs`.
+
+## Part 6: card 20 (branch work/overhaul-final-5, cut from work/overhaul-final-4 1f4e3c4)
+
+- **Run-page title follows the current stage** (`currentStage` in `js/run.js`, a pure function of the replayed rounds). In the original deal it names the check running now, and between checks keeps the previous check's name only until the next one starts. Once the repair loop has begun no check is ever named: the title is the repair-round line. Proof: `title-trace.md` (title every 250 ms, Chromium and WebKit, the repair showcase deal, 0 violations).
+- **Round counter**: "(repair round N)", no maximum. N is the last round whose result has arrived, plus one only while that round failed and fewer than 5 have run; a round that cannot follow (the last one passed, or the limit) is never shown. The trace gives no "round started" event, so this is the nearest the display can tell.
+- **Phones**: the Search button shows its word at 44 px, without the "/" key hint (`css/polish.css`).
+- **Rounds table** (`css/package.css`, `js/matrix.js`): from 641 px the columns share the box (`--n` = number of rounds, text and result words wrap, tighter padding); at 1024 px six columns fit in 877 px. Below 641 px it scrolls sideways with a soft fade at the cut edge (`.mfade`, a sticky element after the last column, so it is gone at the end) and a thin scrollbar that stays visible (`scrollbar-width:thin`, `::-webkit-scrollbar`). Run page and package page share it.
+- **Reduced motion**: the check spinner is a still dot (the general rule turned its endless spin into a flicker).
+- **Failed triangle** fades in as a whole (`f-fade`), no stroke drawing, so no half-drawn side.
+- **Jump buttons** use `.btn.outline` (transparent, no shadow). Primary blue is left for a page's one main action.

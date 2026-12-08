@@ -115,3 +115,31 @@ test('the chat panel, the compact title bar, the command bar and the Ask pill ha
     assert.ok(sawBackground, surface + ' sets a solid background');
   }
 });
+
+test('phones: the Search button is shown with its word, 44 px high, and without the "/" key hint; it is never display:none', () => {
+  const rs = rules(read('css/polish.css')).filter(r => (r.media || []).some(m => /max-width:520px/.test(m)));
+  const kbd = rs.find(r => r.selector.trim() === '.nav .kbd');
+  assert.ok(kbd, 'a phone rule for .nav .kbd');
+  assert.doesNotMatch(kbd.body, /display:none/);
+  assert.match(kbd.body, /min-height:44px/);
+  assert.match(kbd.body, /min-width:44px/);
+  assert.match(rs.find(r => r.selector.trim() === '.nav .kbd span').body, /display:inline/);
+  assert.match(rs.find(r => r.selector.trim() === '.nav .kbd kbd').body, /display:none/);
+  assert.match(readFileSync(new URL('index.html', dir), 'utf8'), /<span>Search<\/span><kbd>\/<\/kbd>/);
+});
+
+test('reduced motion: the check spinner has no animation and is a still mark', () => {
+  const r = rules(read('css/polish.css')).find(x => (x.media || []).some(m => /prefers-reduced-motion:reduce/.test(m)) && x.selector.trim() === '.mcell.running .spin');
+  assert.ok(r, 'a reduced-motion rule for the spinner');
+  assert.match(r.body, /animation:none/);
+  assert.match(r.body, /background:var\(--ink2\)/);
+});
+
+test('the jump buttons are outlined (transparent, no shadow), never the filled primary style', () => {
+  const r = rules(read('css/polish.css')).find(x => x.selector.trim() === '.btn.outline');
+  assert.ok(r);
+  assert.match(r.body, /background:transparent/);
+  assert.match(r.body, /box-shadow:none/);
+  const js = readFileSync(new URL('js/package.js', dir), 'utf8');
+  assert.doesNotMatch(js, /class="btn primary" data-scroll=/);
+});

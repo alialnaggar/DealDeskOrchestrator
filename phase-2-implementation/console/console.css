@@ -110,7 +110,6 @@ code,kbd,pre{font-family:var(--mono)}
 .count{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:var(--r-pill);background:var(--pill);font:500 var(--t-xs)/18px var(--mono);text-align:center;color:var(--ink2)}
 .count:empty{display:none}
 main{max-width:1200px;margin:0 auto;padding:var(--s6) var(--page-pad) 88px;min-width:0}
-footer{max-width:1200px;margin:0 auto;padding:var(--s5) var(--page-pad);border-top:1px solid var(--line);color:var(--ink3);font-size:var(--t-sm)}
 
 /* ---- surfaces ---------------------------------------------------------------------------------------------------------- */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:none;padding:clamp(20px,3vw,32px);margin-bottom:var(--s5)}
@@ -313,23 +312,6 @@ tbody tr{animation:rowin var(--dur) var(--ease-out) both}
 .hero.reveal .lede{animation:fadeup var(--dur) var(--dur-fast) var(--ease-out) both}
 @keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* ---- pipeline strip ---------------------------------------------------------------------------------------------------- */
-.pipe-panel{padding-block:var(--s5)}
-.pipe{position:relative}
-.pipe-line{position:absolute;left:10%;right:10%;top:16px;height:2px;border-radius:var(--r-m);background:var(--line2)}
-.pipe-line i{display:block;height:100%;width:100%;border-radius:var(--r-m);background:var(--ink3);transform:scaleX(0);transform-origin:0 50%;transition:transform var(--dur-slow) var(--ease-out)}
-.pipe-nodes{position:relative;display:grid;grid-template-columns:repeat(5,1fr)}
-.pnode{display:grid;justify-items:center;gap:var(--s2);text-align:center;font-size:var(--t-sm);color:var(--ink3);font-weight:500}
-.pnode .dot{width:34px;height:34px;border-radius:50%;background:var(--surface);border:1px solid var(--line3);display:grid;place-items:center;}
-.pnode .dot svg{width:16px;height:16px}
-.pnode.st-pass .dot{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
-.pnode.st-approval .dot{background:var(--warn-bg);border-color:var(--warn-dot);color:var(--warn)}
-.pnode.st-fail .dot{background:var(--crit-bg);border-color:var(--crit);color:var(--crit)}
-.pnode.st-unknown .dot{background:var(--unk-bg);border-color:var(--ink3);border-style:dashed;color:var(--unk)}
-.pnode.st-running .dot{border-color:var(--accent);border-width:2px}
-.pnode.st-running{color:var(--ink)}
-.pulse{display:none}
-.pipe-note{margin-top:var(--s4);font-size:var(--t-md);color:var(--ink2);text-align:center}
 
 /* ---- numbers at a glance ----------------------------------------------------------------------------------------------- */
 .vizgrid{display:grid;gap:var(--s3);grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -344,10 +326,7 @@ tbody tr{animation:rowin var(--dur) var(--ease-out) both}
 .gauge.in .fill{transform:none}
 .gauge.unk .zones{background:var(--unk-bg);border:1px dashed var(--line3);border-radius:var(--r-m)}
 .gauge.unk .zones i{display:none}
-.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
-.mark em{position:absolute;font-style:normal;font-size:var(--t-xs);color:var(--ink2);white-space:nowrap;transform:translateX(-50%)}
-.mark em.up{bottom:calc(100% + 2px)} .mark em.dn{top:calc(100% + 2px)}
-.mark:last-child em{transform:translateX(-30%)}
+.mark{position:absolute;top:-7px;bottom:-7px;width:0}
 .ladder{position:relative;display:flex;height:12px;border-radius:var(--r-m);overflow:hidden}
 .ladder span{display:block}
 .ladder span:nth-child(1){background:var(--ok-bg);outline:1px solid var(--ok-line);outline-offset:-1px} .ladder span:nth-child(2){background:var(--warn-bg);outline:1px solid var(--warn-line);outline-offset:-1px} .ladder span:nth-child(3){background:var(--warn-bg);outline:1px solid var(--warn-dot);outline-offset:-1px} .ladder span:nth-child(4){background:var(--crit-bg);outline:1px solid var(--crit-line);outline-offset:-1px}
@@ -387,7 +366,7 @@ details.fold code{font:var(--t-xs) var(--mono)}
 .refwrap{display:inline-block}
 
 /* ---- small screens and reduced motion ---------------------------------------------------------------------------------- */
-@media (max-width:900px){.vizgrid{grid-template-columns:1fr}.kbd span{display:none}.pnode{font-size:var(--t-micro)}}
+@media (max-width:900px){.vizgrid{grid-template-columns:1fr}.kbd span{display:none}}
 @media (max-width:900px){
   .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
   .formgrid{grid-template-columns:1fr}

@@ -24,7 +24,7 @@
 }
 
 /* ---- the things that move, and how fast they move back ------------------------------------------------------------------- */
-.crumb .arr,.qshape,.pill svg,.pk-status svg,.pnode .dot,.ref,.theme-toggle svg,.fab-glyph,.kbd kbd,.queue-table .deal-id{transition:translate var(--dur) var(--spring),scale var(--dur) var(--spring),rotate var(--dur) var(--spring)}
+.crumb .arr,.qshape,.pill svg,.pk-status svg,.ref,.theme-toggle svg,.fab-glyph,.kbd kbd,.queue-table .deal-id{transition:translate var(--dur) var(--spring),scale var(--dur) var(--spring),rotate var(--dur) var(--spring)}
 .crumb .arr{display:inline-block}
 .qshape{transform-origin:50% 50%}
 
@@ -52,7 +52,6 @@
   .matrix .mcell:hover .pill svg,.resrow:hover .pill svg,.checkcard:hover>.row .pill svg{scale:1.2}
   .pill:hover svg{scale:1.2}
   .pk-status:hover svg{scale:1.12}
-  .pnode:hover .dot{scale:1.1}
   .ref:hover{translate:0 -1px}
   .plist li:hover>span:first-child{translate:2px 0}
 }
@@ -98,19 +97,6 @@
 @keyframes glow-in{from{opacity:0}}
 @keyframes row-rise{from{translate:0 8px}}
 
-/* ---- run page: a status shape pops once when it changes (each status has its own keyframes, so a change restarts it) ---- */
-@media (prefers-reduced-motion:no-preference){
-  .pnode.st-pass .dot{animation:pop-pass var(--dur-spring) var(--spring)}
-  .pnode.st-approval .dot{animation:pop-approval var(--dur-spring) var(--spring)}
-  .pnode.st-fail .dot{animation:pop-fail var(--dur-spring) var(--spring)}
-  .pnode.st-unknown .dot{animation:pop-unknown var(--dur-spring) var(--spring)}
-  .pnode.st-running .dot{animation:pop-running var(--dur-spring) var(--spring)}
-}
-@keyframes pop-pass{from{scale:.7;opacity:.4}}
-@keyframes pop-approval{from{scale:.7;opacity:.4}}
-@keyframes pop-fail{from{scale:.7;opacity:.4}}
-@keyframes pop-unknown{from{scale:.7;opacity:.4}}
-@keyframes pop-running{from{scale:.85;opacity:.6}}
 
 /* ---- page changes (View Transitions): the old page fades, the new one rises; the top bar stays put ---------------------- */
 .topbar{view-transition-name:topbar}

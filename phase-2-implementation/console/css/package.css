@@ -22,7 +22,7 @@
 .pk-status.o-cannot_confirm{color:var(--unk)}
 .pk-status.o-cannot_confirm svg{stroke-dasharray:none}
 
-.pk-lede{padding:var(--s5) 0 var(--s4);display:grid;gap:var(--s2);justify-items:start;max-width:68ch}
+.pk-lede{padding:var(--s5) 0 var(--s3);display:grid;gap:var(--s2);justify-items:start;max-width:68ch}
 /* divs, not paragraphs: a details fold inside a <p> closes the paragraph and drops the link onto its own line */
 .pk-lede .pk-out,.pk-lede .pk-next{font-size:var(--t-lg);line-height:1.55;color:var(--ink);text-wrap:wrap}
 .pk-lede .pk-next{color:var(--ink2);font-size:var(--t-md)}
@@ -71,8 +71,6 @@
 .pk .vizgrid{gap:0 var(--s6)}
 .pk .viz{padding:var(--s3) 0 40px;border-top:1px solid var(--line)}
 .pk .viz-top strong{font-family:var(--mono);font-weight:500}
-.pk .mark em{font-family:var(--mono)}
-.pk .mark:last-child em{transform:translateX(-100%)}
 
 /* tables in the package */
 .pk .tablewrap{overflow-x:auto;max-width:100%}
@@ -135,4 +133,44 @@ main>.panel[role="alert"] .btn{min-height:44px}
   .pk .cmp{min-width:0;width:100%;table-layout:fixed}
   .pk .cmp th,.pk .cmp td{padding:var(--s3) var(--s2);overflow-wrap:anywhere;word-break:break-word;font-size:var(--t-xs)}
   .pk .cmp th:first-child,.pk .cmp td:first-child{width:28%}
+}
+
+/* heading group: the two jump buttons, then the section chips */
+.pk-jump{display:grid;gap:var(--s2);margin:0 0 var(--s4)}
+.pk-jump-main{display:flex;gap:var(--s2);flex-wrap:wrap}
+.pk-jump .journey{margin:0}
+.pk-sec .pk-next{font-size:var(--t-md);line-height:1.55;color:var(--ink2);max-width:68ch;margin:0 0 var(--s3)}
+
+/* a message shown as an email: header block, then the body in its own lines */
+.pk .email{border:1px solid var(--line2);border-radius:var(--r-m);margin-top:var(--s3);background:var(--inner);overflow:hidden}
+.pk .email-head{display:grid;margin:0;padding:0;border-bottom:1px solid var(--line2)}
+.pk .email-head>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:var(--s3);padding:var(--s2) var(--s4);border:0;background:none;border-radius:0}
+.pk .email-head>div+div{border-top:1px solid var(--line)}
+.pk .email-head dt{font-size:var(--t-micro);letter-spacing:.08em;font-weight:600;color:var(--ink3);text-transform:uppercase;align-self:center}
+.pk .email-head dd{margin:0;font-size:var(--t-base);font-weight:500;overflow-wrap:anywhere}
+.pk .email .msgbody{margin:0;padding:var(--s3) var(--s4);border:0;white-space:normal;display:grid;gap:var(--s2)}
+.pk .mline{margin:0;max-width:68ch}
+.pk .mline.lead{font-weight:600;color:var(--ink)}
+.pk .mline.cond{border-left:3px solid var(--accent);padding-left:var(--s3);font-weight:600;color:var(--ink)}
+.pk .pk-item{padding:var(--s3) 0}
+
+/* results by round: from 641 px the table fits its box (text wraps, columns are tighter); below that it scrolls sideways with a cue */
+@media (min-width:641px){
+  .matrix .mtable{grid-template-columns:minmax(104px,1.35fr) repeat(var(--n,1),minmax(0,1fr));grid-auto-columns:minmax(0,1fr);min-width:0}
+  .matrix .mcol.labels{min-width:0}
+  .matrix .mhead,.matrix .mcell,.pk .mhead,.pk .mcol.labels .mcell{padding:0 var(--s2);line-height:1.25}
+  .matrix .mhead{font-size:var(--t-xs)}
+  .matrix .mcell{font-size:var(--t-sm)}
+  .matrix .pill{white-space:normal;border-radius:var(--r-m);padding:2px 6px 2px 5px;gap:4px;text-align:left}
+}
+
+/* narrow screens: the table scrolls sideways; a soft fade at the cut edge (it sits after the last column, so it is gone at the end) and a thin scrollbar that stays visible */
+.mfade{display:none}
+@media (max-width:640px){
+  .matrix{display:flex;scrollbar-width:thin;scrollbar-color:var(--line3) transparent;padding-bottom:2px}
+  .matrix::-webkit-scrollbar{height:8px}
+  .matrix::-webkit-scrollbar-track{background:transparent}
+  .matrix::-webkit-scrollbar-thumb{background:var(--line3);border-radius:var(--r-pill)}
+  .matrix .mtable{flex:none}
+  .matrix .mfade{display:block;flex:none;position:sticky;right:0;width:44px;pointer-events:none;background:linear-gradient(to right,transparent,var(--surface) 90%)}
 }

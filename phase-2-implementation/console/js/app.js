@@ -11,6 +11,7 @@ import {initChat, paintChat, askQuestion, openDrawer, closeDrawer} from './chat.
 import * as palette from './palette.js';
 import {initMotion, transition, nameRow, stagger, themeTransition} from './motion.js';
 import {ensureProductNames} from './labels.js';
+import {HOME} from './words.js';
 
 let seq = 0, queueTimer = null, current = null, fresh = false, shown = '', freshTimer = null;
 
@@ -60,7 +61,7 @@ async function viewFor(h) {
     const rows = await loadRows();
     state.rows = rows;
     const row = rows.find(r => r.id === id);
-    return {html: runShell(id, row && row.customerName), after: () => startRun(id, {done: () => loadRows().then(r => { state.rows = r; setCount(r); }).catch(() => {})})};
+    return {html: runShell(id, row && row.customerName), after: () => startRun(id, {name: row && row.customerName, done: () => loadRows().then(r => { state.rows = r; }).catch(() => {})})};
   }
   if (kind === 'deal') {
     const st = await api(`/demo/assessments/${id}`);
@@ -81,8 +82,6 @@ async function viewFor(h) {
   }
   return {html: '<div class="empty"><h1>Page not found</h1><p><a class="btn" href="#queue">Back to the queue</a></p></div>'};
 }
-
-const setCount = rows => { $('#qcount').textContent = rows.length; };
 
 async function route(quiet) {
   const my = ++seq;
@@ -105,9 +104,7 @@ async function route(quiet) {
     if (my !== seq) return;
     mn.innerHTML = view.html;
     shown = h;
-    $('#nav-queue').setAttribute('aria-current', h === 'queue' || h.startsWith('deal-') || h.startsWith('run-') ? 'page' : 'false');
-    if (state.rows) setCount(state.rows);
-    document.title = h === 'queue' ? 'Deal Desk Review Console' : (h === 'new' ? 'New deal' : h.replace(/^(deal|run)-/, '')) + ' · Deal Desk';
+    document.title = h === 'queue' ? HOME.tabTitle : (h === 'new' ? 'New deal' : h.replace(/^(deal|run)-/, '')) + ' · Deal Desk';
     window.scrollTo(0, quiet ? scroll : 0);
     if (enter) { stagger(mn.querySelectorAll('.queue-table tbody tr')); mn.classList.remove('fresh'); void mn.offsetWidth; mn.classList.add('fresh'); clearTimeout(freshTimer); freshTimer = setTimeout(() => mn.classList.remove('fresh'), 1400); }
     if (h === 'queue' && /^(deal|run)-/.test(from)) nameRow(from.replace(/^run-/, 'deal-'));

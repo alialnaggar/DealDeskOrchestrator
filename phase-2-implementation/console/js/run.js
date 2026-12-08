@@ -3,18 +3,35 @@
    and the result is shown only when the backend says the run has ended. */
 
 import {api, ApiError} from './api.js';
-import {$, esc, CHECKS, ROWS, STATUS, crumb, notice, hero, REDUCE, ICON} from './util.js';
-import {matrixHTML, pipeHTML, pipeUpdate, exactRounds} from './matrix.js';
-import {resultHero} from './package.js';
+import {$, esc, CHECKS, ROWS, STATUS, crumb, notice, REDUCE, ICON, OSHAPE, aiTag} from './util.js';
+import {matrixHTML, exactRounds} from './matrix.js';
+import {outcomeOf, firstProblem} from './package.js';
+import {sentenceHTML} from './labels.js';
+import {flowHTML, flowUpdate} from './flow.js';
+import {RUN, runningWords, finishedWords} from './words.js';
 
 const TERMINAL = ['completed', 'failed', 'stopped', 'uncertain'];
 let runner = null;
 
 export const stopRun = () => { if (runner) { runner.stopped = true; clearTimeout(runner.timer); runner = null; } };
 
+const topRunning = (name, w) => `<span class="eyebrow">${esc(RUN.eyebrowRunning)}</span><div class="run-title"><div><h1 id="rtitle">${esc(w.title)}</h1><p id="rtext">${esc(w.text)}</p></div><button class="btn" id="skipbtn">${esc(RUN.skip)}</button></div>`;
+
 export function runShell(id, name) {
-  return `${crumb('Running')}<div class="page-head run-head"><div><span class="eyebrow">Live run</span><h1>Checking ${name ? esc(name) : 'the deal'}.</h1><p>Checks run in order and stop at the first failing check. When the system finds a fix, it builds a corrected copy of the deal and runs the whole chain again as a repair round, up to 5.</p></div><button class="btn" id="skipbtn">Skip to result</button></div>
-  <div id="runbody">${pipeHTML()}<div id="runmain"></div></div>`;
+  return `${crumb(RUN.crumbRunning)}<section class="run-top" id="runtop" aria-live="polite">${topRunning(name, runningWords(name, null, 0))}</section>
+  <div id="runbody">${flowHTML()}<div id="runmain"></div></div>`;
+}
+
+/* The first sentence of the package's own outcome sentence: the problem found, in one line. */
+export const firstSentence = t => { const m = /^[\s\S]*?[.!?](?=\s|$)/.exec(String(t ?? '').trim()); return m ? m[0] : String(t ?? '').trim(); };
+
+/* The outcome block at the top of the page once the run has ended. `o` is ready | needs_correction | cannot_confirm | failed | stopped. */
+export function outcomeHTML(name, o, id, problem, ai) {
+  const w = finishedWords(name, o);
+  const shown = o === 'stopped' ? 'stopped' : o;
+  const link = o === 'failed' || o === 'stopped' ? `<a class="btn primary big" href="#deal-${esc(id)}">${esc(RUN.openRecord)}</a>` : `<a class="btn primary big" href="#deal-${esc(id)}">${esc(RUN.open)}</a>`;
+  const line = o === 'needs_correction' && problem ? `<p class="oproblem">${sentenceHTML(firstSentence(problem))}${ai ? aiTag : ''}</p>` : '';
+  return `<section class="panel outcome o-${esc(shown)}"><span class="oshape" aria-hidden="true">${OSHAPE[o] || ''}</span><div class="obody"><span class="eyebrow">${esc(RUN.eyebrowDone)}</span><h1 id="rtitle">${esc(w.title)}</h1><p id="rtext">${esc(w.text)}</p>${line}</div><div class="oaction">${link}</div></section>`;
 }
 
 /* The display after the first `n` events: a pure function of the events. */
@@ -68,16 +85,28 @@ export function display(events, n) {
   return {rounds, steps, changed, ended: events.slice(0, n).some(e => e.event === 'run_finished')};
 }
 
-function note(d, final) {
-  if (final) return 'Checks finished.';
-  const r = d.rounds.filter(x => !x.pending).length - 1;
-  if (r <= 0) return 'Checking the original deal.';
-  return `Repair round ${r} of 5 at most. The system built a corrected copy of the deal and runs the whole chain again.`;
+/* What the title names right now, from the display's rounds (index 0 is the original deal, `pending` marks a repair round being searched).
+   Once the repair loop has begun, no check is named: the title says repair round N. The next round is only counted while the last one
+   failed and fewer than 5 have run; a round that cannot follow is never shown. Before that, the check running now, or the one that
+   just ended until the next one starts. */
+export function currentStage(rounds, previous) {
+  const shown = rounds.filter(x => !x.pending);
+  const arrived = shown.length - 1;
+  const pending = rounds.some(x => x.pending);
+  if (arrived > 0 || pending) {
+    const last = shown[shown.length - 1];
+    const failed = arrived > 0 && CHECKS.some(c => last.cells[c] && ['fail', 'unknown', 'error'].includes(last.cells[c].s));
+    const repair = !pending ? arrived : arrived === 0 ? 1 : failed && arrived < 5 ? arrived + 1 : arrived;
+    return {check: null, repair};
+  }
+  const now = ROWS.find(r => shown[0] && shown[0].cells[r] && shown[0].cells[r].s === 'running');
+  return {check: now || previous || null, repair: 0};
 }
 
 export async function startRun(id, ctx) {
   stopRun();
-  const R = runner = {id, events: [], seq: 0, applied: 0, status: 'accepted', skip: false, stopped: false, timer: null, finalized: false, traceDone: false};
+  const R = runner = {id, events: [], seq: 0, applied: 0, status: 'accepted', skip: false, stopped: false, timer: null, finalized: false, traceDone: false, check: null};
+  const name = ctx && ctx.name;
   const delay = e => (REDUCE() ? 30 : e.event === 'step_started' ? 260 : e.event === 'candidate_round' ? 700 : 420);
   const live = () => runner === R && !R.stopped;
 
@@ -88,10 +117,25 @@ export async function startRun(id, ctx) {
     const intake = (R.events.find(e => e.event === 'intake') || {attrs: {}}).attrs.result;
     const rounds = final && final.numbers ? exactRounds(final.numbers, intake) : d.rounds;
     const post = d.steps.map(s => `<div class="step ${s.status === 'done' ? 'done' : s.status === 'now' ? 'now' : ''}">${s.status === 'done' ? ICON.pass : ''}${esc(s.label)}</div>`).join('');
-    box.innerHTML = `<section class="panel run-rounds"><div class="matrix">${matrixHTML(rounds, !!final)}</div><div class="steps">${post}</div></section>` + (final ? final.html : '');
-    pipeUpdate([...rounds].reverse().find(x => !x.pending), !!final, note(d, !!final));
-    const skipBtn = $('#skipbtn');
-    if (skipBtn && final) skipBtn.hidden = true;
+    box.innerHTML = `<section class="panel run-rounds"><div class="matrix">${matrixHTML(rounds, !!final)}</div><div class="steps">${post}</div></section>`;
+    const shown = rounds.filter(x => !x.pending);
+    if (final) {
+      flowUpdate(shown[0], true);
+      const top = $('#runtop');
+      if (top) { top.className = 'run-top done'; top.innerHTML = final.html; }
+      const c = document.querySelector('.crumb');
+      if (c) c.lastChild.textContent = ' / ' + RUN.crumbDone;
+      return;
+    }
+    const round = shown[shown.length - 1];
+    const pending = rounds.some(x => x.pending);
+    flowUpdate(pending ? {cells: {intake: {s: 'na'}, configuration: {s: 'running'}}} : round, false);
+    const stage = currentStage(rounds, R.check);
+    R.check = stage.check;
+    const w = runningWords(name, stage.check, stage.repair);
+    const t = $('#rtitle'), p = $('#rtext');
+    if (t && t.textContent !== w.title) t.textContent = w.title;
+    if (p && p.textContent !== w.text) p.textContent = w.text;
   };
 
   const problem = e => {
@@ -115,9 +159,9 @@ export async function startRun(id, ctx) {
         try { numbers = await api(`/demo/assessments/${id}/numbers`); } catch (e) { numbers = null; }
       }
       if (!live()) return;
-      const html = pkg ? resultHero(pkg, id, 'Result') : hero('failed', 'Result', 'The run did not finish.',
-        'The run stopped before it reached a result. This is a system problem, not a finding about the deal.', 'Open the run record.',
-        `<a class="btn primary" href="#deal-${esc(id)}">Open run record</a>`);
+      const o = pkg ? outcomeOf(pkg) : (R.status === 'failed' ? 'failed' : 'stopped');
+      const first = o === 'needs_correction' ? firstProblem(pkg) : null;
+      const html = first ? outcomeHTML(name, o, id, first.t, first.ai) : outcomeHTML(name, o, id, pkg && pkg.summary && pkg.summary.outcome_sentence);
       R.applied = R.events.length;
       paint({html, numbers});
       ctx.done && ctx.done(R.status);

@@ -95,6 +95,7 @@ const SHARED = [['.deal-id', 'deal-id'], ['.qstatus', 'deal-status']];
 export function nameRow(go) {
   if (!hasDoc || !go) return;
   const row = document.querySelector(`tr.qrow[data-go="${CSS.escape(go)}"]`);
+  SHARED.forEach(([sel]) => document.querySelectorAll(sel).forEach(el => { el.style.viewTransitionName = ''; }));
   if (row) SHARED.forEach(([sel, name]) => { const el = row.querySelector(sel); if (el) el.style.viewTransitionName = name; });
 }
 

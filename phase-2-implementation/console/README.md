@@ -23,6 +23,7 @@ The token is made fresh at each start, is only in the printed link and the API's
 - `css/glass.css` (liquid glass on the top bar, compact package title bar, Ask dock, command bar and chat panel, with a solid fallback) and `css/motion.css` (hover, press, focus, scroll and page motion; every hover inside `(hover:hover)`, every movement off with reduced motion) are loaded last; `js/motion.js` holds the pointer glow, the package scroll effects and the View Transitions. Rules: `overhaul/design.md`.
 - `css/polish.css` holds the final small fixes: one-line top bar, flat result block, status shapes on the timeline, the chat button dock.
 - `css/chat-form.css` (loaded after `console.css`) styles the chat panel, the new deal form and the Excel upload area, using only the tokens of `console.css`.
+- `css/home.css` (welcome block, deals list, top of the run page) and `css/flow.css` (the animated pipeline of the checks) are loaded last. `js/words.js` holds every word of the home page and the run page (draft wording, one place); `js/flow.js` draws the pipeline (nodes, lines, shapes that draw themselves, plain SVG).
 - `js/api.js` talks to the backend; `js/queue.js`, `js/form.js`, `js/run.js` (+ `js/matrix.js`), `js/package.js`, `js/chat.js`, `js/palette.js`; `js/app.js` is the router and event handling; `js/util.js`, `js/store.js` are helpers.
 
 ## What is shown and where it comes from
