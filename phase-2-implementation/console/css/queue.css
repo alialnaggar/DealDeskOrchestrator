@@ -1,0 +1,90 @@
+/* Queue and run page. Loaded after console.css; uses only its tokens. */
+
+/* ---- shared bits of these two screens ---------------------------------------------------------------------------------- */
+.queue-head,.run-head{align-items:flex-start;margin:0 0 var(--s4)}
+.queue-head h1,.run-head h1{font-size:var(--t-h2);line-height:1.25;letter-spacing:-.018em;max-width:none}
+.queue-head p,.run-head p{font-size:var(--t-sm);line-height:1.55;margin-top:var(--s2);max-width:72ch}
+.queue-head .eyebrow,.run-head .eyebrow{font-size:var(--t-micro);margin-bottom:var(--s1)}
+#main>.panel[role="alert"]{box-shadow:none;border-radius:var(--r-m)}
+#main>.panel[role="alert"] .eyebrow{margin-bottom:var(--s1)}
+#main>.panel[role="alert"] h2{font-size:var(--t-h3)}
+#main>.panel[role="alert"] .lede{font-size:var(--t-base);max-width:68ch}
+
+/* ---- queue ------------------------------------------------------------------------------------------------------------- */
+.queue-list.panel{overflow:visible;background:transparent;border:0;border-radius:0;box-shadow:none;margin-bottom:var(--s4)}
+.queue-table{min-width:0;border-collapse:separate;border-spacing:0;font-size:var(--t-sm)}
+.queue-table th{position:sticky;top:var(--stick);z-index:5;padding:var(--s2) var(--s3);background:var(--bg);color:var(--ink3);font-size:var(--t-xs);font-weight:500;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--line2);white-space:nowrap}
+.queue-table td{padding:var(--s2) var(--s3);border-bottom:1px solid var(--line);vertical-align:middle;min-height:44px}
+.queue-table tbody tr:last-child td{border-bottom:1px solid var(--line)}
+.queue-table tbody tr{animation:none;scroll-margin-top:calc(var(--stick) + 48px)}
+.queue-table tbody tr.is-selected{background:var(--accent-tint);outline:1px solid var(--accent-line);outline-offset:-1px}
+.queue-table .deal-id{font-family:var(--mono);font-size:var(--t-sm);font-weight:500}
+.queue-table .sub{font:var(--t-xs)/1.4 var(--mono);color:var(--ink3)}
+.queue-table td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+.queue-table .c-date{color:var(--ink2);white-space:nowrap}
+.queue-table td.c-id{width:1%;white-space:nowrap}
+.queue-table td.c-status{width:1%;white-space:nowrap}
+
+.qstatus{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);color:var(--ink);white-space:nowrap}
+.qshape{display:inline-flex;flex:none;width:16px;height:16px;color:var(--c,var(--ink3))}
+.qshape svg{width:16px;height:16px}
+i.qshape{width:10px;height:10px;margin:3px;box-sizing:border-box;background:var(--c,var(--ink3));border-radius:50%}
+.q-ready{--c:var(--ok)}
+.q-needs_correction{--c:var(--warn-dot)}
+.q-cannot_confirm{--c:var(--unk)}
+.q-running{--c:var(--ink2)}
+.q-running i.qshape{background:transparent;border:2px solid var(--c)}
+.q-failed,.q-stopped,.q-uncertain,.q-rejected{--c:var(--crit)}
+.chip .chipshape{display:inline-flex;width:16px;height:16px;margin-right:var(--s2);vertical-align:-3px}
+.chip .chipshape svg{width:16px;height:16px}
+.chip[data-outcome="ready"] .chipshape{color:var(--ok)}
+.chip[data-outcome="needs_correction"] .chipshape{color:var(--warn-dot)}
+.chip[data-outcome="cannot_confirm"] .chipshape{color:var(--unk)}
+.chip[data-outcome="other"] .chipshape{color:var(--ink3)}
+.pstatus{display:inline-flex;align-items:center;gap:var(--s2)}
+.pstatus .qshape{color:var(--c,var(--ink2))}
+
+.queue-empty{padding:var(--s6) 0;text-align:left;display:grid;justify-items:start;gap:var(--s3);border-top:1px solid var(--line)}
+.queue-empty p{color:var(--ink2);font-size:var(--t-base)}
+
+/* ---- run page ---------------------------------------------------------------------------------------------------------- */
+#runbody .panel{box-shadow:none;border-radius:var(--r-m)}
+#runbody .pipe-panel{padding-block:var(--s4)}
+#runbody .pulse{display:none}
+#runbody .pnode.st-running .dot{box-shadow:none;border-width:2px}
+#runbody .pipe-note{font-size:var(--t-sm);text-align:left}
+#runbody .pill{border-radius:var(--r-m)}
+#runbody .banner{border-left-width:1px;border-radius:var(--r-m)}
+#runnote .banner{display:flex;gap:var(--s3);align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+#runbody .steps{margin-top:var(--s4)}
+
+/* ---- small screens ----------------------------------------------------------------------------------------------------- */
+@media (max-width:900px){
+  .queue-head h1,.run-head h1{font-size:var(--t-lg)}
+  .filters .chip{min-height:44px;padding-inline:var(--s4)}
+  #skipbtn,#runnote .btn,.queue-empty .btn,#main>.panel[role="alert"] .btn{min-height:44px}
+}
+@media (max-width:640px){
+  .queue-table,.queue-table tbody{display:block}
+  .queue-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  /* one card per deal: deal id and outcome on the first line; customer with its id, and the value, below; region and date last.
+     The right column has one fixed width, so the outcome, the value and the date start at the same x on every row. */
+  .queue-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) 152px;grid-template-areas:"id status" "cust value" "region date";align-items:start;gap:var(--s1) var(--s3);padding:var(--s3) var(--s1);border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--stick) + 8px)}
+  .queue-table td,.queue-table tbody tr:last-child td{display:block;padding:0;border:0;width:auto;min-height:0}
+  .queue-table td.c-id{grid-area:id;width:auto;white-space:normal;overflow-wrap:anywhere}
+  .queue-table td.c-status{grid-area:status;width:auto}
+  .queue-table .c-customer{grid-area:cust;white-space:normal;overflow-wrap:anywhere;line-height:1.35;color:var(--ink2)}
+  .queue-table .c-customer .sub{display:block}
+  .queue-table td.c-region{grid-area:region;color:var(--ink2);font-size:var(--t-xs)}
+  .queue-table td.c-value{grid-area:value;text-align:left}
+  .queue-table .c-date{grid-area:date;font-size:var(--t-xs)}
+  .queue-table .c-id .sub{display:block}
+  .queue-table .deal-id{display:inline-flex;align-items:center;min-height:32px}
+}
+
+@media (max-width:640px){
+  .mcol.labels{min-width:132px}
+  .mtable{grid-auto-columns:minmax(132px,1fr)}
+  .mhead,.mcol.labels .mcell{padding:0 var(--s3)}
+}

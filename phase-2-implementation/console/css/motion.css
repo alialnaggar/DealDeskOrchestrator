@@ -1,0 +1,142 @@
+/* Hover, press, focus, scroll and page motion. Loaded last; console.css tokens only.
+   Rules: every :hover rule sits inside @media (hover:hover), so a touch screen never keeps a stuck hover; every movement sits inside
+   (prefers-reduced-motion:no-preference), so "reduce motion" leaves colour and light changes only; each effect runs once per
+   trigger and nothing loops. On touch the same movement answers :active and :focus-visible. */
+
+/* ---- hover: colour and light ------------------------------------------------------------------------------------------- */
+@media (hover:hover){
+  .topbar:hover::before,.pk-bar:hover::before,.btn.fab:hover::before,.pbox:hover::before{content:"";animation:glow-in var(--dur) var(--ease-out)}
+  .nav .kbd:hover::before,.nav .theme-toggle:hover::before,.nav a:not(.header-action):hover::before{opacity:1;transform:none}
+  .nav .kbd:hover,.nav .theme-toggle:hover,.nav a:not(.header-action):hover{color:var(--ink)}
+  .nav .kbd:hover kbd{border-color:var(--line3)}
+  .nav .header-action:hover{box-shadow:inset 0 1px 0 var(--brand-hi),0 10px 24px -8px var(--brand)}
+  .btn:hover{border-color:var(--line3);background-color:var(--pill)}
+  .btn.primary:hover{background:linear-gradient(180deg,var(--brand-2),var(--accent-d));border-color:var(--accent-d)}
+  .btn.fab:hover{background:var(--glass-solid);border-color:var(--pill-edge)}
+  .chip:hover{background:var(--hover);color:var(--ink);border-color:var(--line3)}
+  .queue-table tbody tr:hover{background:var(--hover)}
+  .queue-table tbody tr:hover td.c-status::after{opacity:1}
+  .deal-id:hover{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+  .field input:hover,.field select:hover{border-color:var(--line3)}
+  .newdeal .dropzone:hover{background:var(--hover)}
+  .plist li:hover{background:var(--hover)}
+  .ref:hover{border-color:var(--line3);color:var(--ink)}
+}
+
+/* ---- the things that move, and how fast they move back ------------------------------------------------------------------- */
+.crumb .arr,.qshape,.pill svg,.pk-status svg,.pnode .dot,.ref,.theme-toggle svg,.fab-glyph,.kbd kbd,.queue-table .deal-id{transition:translate var(--dur) var(--spring),scale var(--dur) var(--spring),rotate var(--dur) var(--spring)}
+.crumb .arr{display:inline-block}
+.qshape{transform-origin:50% 50%}
+
+/* queue rows: an arrow waits at the end of the row and slides in with the hover, the shape grows */
+.queue-table td.c-status::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 1px var(--s3);border-top:1.5px solid var(--ink2);border-right:1.5px solid var(--ink2);rotate:45deg;opacity:0;translate:-6px 0;transition:opacity var(--dur-fast) var(--ease-out),translate var(--dur) var(--spring)}
+.queue-table tbody tr:focus-within td.c-status::after,.queue-table tbody tr.is-selected td.c-status::after{opacity:1}
+.queue-table tbody tr{transition:background-color var(--dur-fast) var(--ease-out)}
+.queue-table tbody tr>td:first-child{border-radius:var(--r-m) 0 0 var(--r-m)}
+.queue-table tbody tr>td:last-child{border-radius:0 var(--r-m) var(--r-m) 0}
+
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .btn:hover,.chip:hover{translate:0 -1px;box-shadow:inset 0 1px 0 var(--btn-hi),var(--lift)}
+  .btn.primary:hover{box-shadow:inset 0 1px 0 var(--brand-hi),0 12px 24px -10px var(--brand)}
+  .btn.fab:hover{box-shadow:inset 0 1px 0 var(--glass-hi),var(--lift)}
+  @media (min-width:1600px){.btn.fab:hover{translate:0 -2px}}
+  .btn.fab:hover .fab-glyph{rotate:-8deg;scale:1.12}
+  .nav .header-action:hover{translate:0 -1px}
+  .nav .kbd:hover kbd{translate:0 -1px}
+  .nav .theme-toggle:hover svg{rotate:-18deg;scale:1.08}
+  .crumb a:hover .arr{translate:-3px 0}
+  .queue-table tbody tr:hover .qshape{scale:1.4}
+  .queue-table tbody tr:hover td.c-status::after{translate:0 0}
+  .queue-table tbody tr:hover .deal-id{translate:2px 0}
+  .matrix .mcell:hover .pill svg,.resrow:hover .pill svg,.checkcard:hover>.row .pill svg{scale:1.2}
+  .pill:hover svg{scale:1.2}
+  .pk-status:hover svg{scale:1.12}
+  .pnode:hover .dot{scale:1.1}
+  .ref:hover{translate:0 -1px}
+  .plist li:hover>span:first-child{translate:2px 0}
+}
+.plist li>span:first-child{transition:translate var(--dur) var(--spring)}
+
+/* touch and keyboard: the same movement on press and on focus */
+@media (prefers-reduced-motion:no-preference){
+  .btn:active,.chip:active,.nav .header-action:active{scale:.97;transition-duration:var(--dur-fast)}
+  .theme-toggle:active svg{rotate:-18deg}
+  .btn:focus-visible,.chip:focus-visible{translate:0 -1px}
+  .crumb a:focus-visible .arr,.crumb a:active .arr{translate:-3px 0}
+  .queue-table tbody tr:active .qshape,.queue-table tbody tr:focus-within .qshape,.queue-table tbody tr.is-selected .qshape{scale:1.4}
+  .queue-table tbody tr:active td.c-status::after,.queue-table tbody tr:focus-within td.c-status::after,.queue-table tbody tr.is-selected td.c-status::after{opacity:1;translate:0 0}
+  .matrix .mcell:active .pill svg{scale:1.2}
+  @media (min-width:1600px){.btn.fab:active{scale:.98}}
+  .btn.fab:focus-visible .fab-glyph{rotate:-8deg;scale:1.12}
+}
+
+/* ---- the review package while it scrolls --------------------------------------------------------------------------------- */
+/* sections: rise into place once; the rule above each section draws itself from the left */
+.pk-sec{position:relative;border-top-color:transparent}
+.pk-sec::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--line2);transform-origin:0 50%;transform:scaleX(0)}
+.pk-sec.in::before{transform:none;transition:transform 900ms var(--ease-out) 80ms}
+.pk-sec{transform:translateY(16px)}
+.pk-sec.in{transition:opacity var(--dur-slow) var(--ease-out),transform var(--dur-spring) var(--spring)}
+
+/* bars grow to their real value when they come into view (the value itself is already printed beside the bar) */
+.pk .gauge .fill{transition:transform 900ms var(--ease-out) 120ms}
+.pk .pin{transition:left 900ms var(--ease-out) 120ms}
+.pk .gauge .mark{transition:opacity var(--dur) var(--ease-out) 500ms}
+.motion .pk .viz:not(.in) .gauge .mark{opacity:0}
+.pk .ladder{transition:clip-path 800ms var(--ease-out)}
+.motion .pk .viz:not(.in) .ladder{clip-path:inset(0 100% 0 0 round var(--r-m))}
+
+/* the run record: rows fade in one after another */
+@media (prefers-reduced-motion:no-preference){
+  .motion .pk .timeline:not(.in) li{opacity:0}
+  .pk .timeline.in li{animation:row-in 380ms var(--ease-out) both,row-rise 480ms var(--spring) both;animation-delay:calc(var(--i,0) * 28ms)}
+  main.fresh .queue-table tbody tr{animation:row-in 380ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 40ms)}
+  main.fresh .queue-table tbody tr>td{animation:row-rise 460ms var(--spring) both;animation-delay:calc(var(--i,0) * 40ms)}
+}
+@keyframes row-in{from{opacity:0}}
+@keyframes glow-in{from{opacity:0}}
+@keyframes row-rise{from{translate:0 8px}}
+
+/* ---- run page: a status shape pops once when it changes (each status has its own keyframes, so a change restarts it) ---- */
+@media (prefers-reduced-motion:no-preference){
+  .pnode.st-pass .dot{animation:pop-pass var(--dur-spring) var(--spring)}
+  .pnode.st-approval .dot{animation:pop-approval var(--dur-spring) var(--spring)}
+  .pnode.st-fail .dot{animation:pop-fail var(--dur-spring) var(--spring)}
+  .pnode.st-unknown .dot{animation:pop-unknown var(--dur-spring) var(--spring)}
+  .pnode.st-running .dot{animation:pop-running var(--dur-spring) var(--spring)}
+}
+@keyframes pop-pass{from{scale:.7;opacity:.4}}
+@keyframes pop-approval{from{scale:.7;opacity:.4}}
+@keyframes pop-fail{from{scale:.7;opacity:.4}}
+@keyframes pop-unknown{from{scale:.7;opacity:.4}}
+@keyframes pop-running{from{scale:.85;opacity:.6}}
+
+/* ---- page changes (View Transitions): the old page fades, the new one rises; the top bar stays put ---------------------- */
+.topbar{view-transition-name:topbar}
+.pk-id{view-transition-name:deal-id}
+.pk-status{view-transition-name:deal-status}
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root){animation:vt-out 180ms var(--ease-out) both}
+  ::view-transition-new(root){animation:vt-in 380ms var(--ease-out) both}
+  ::view-transition-group(deal-id),::view-transition-group(deal-status){animation-duration:460ms;animation-timing-function:var(--ease-drawer)}
+  /* theme switch: the new colours open as a circle from the button */
+  .theme-vt::view-transition-old(root),.theme-vt::view-transition-old(topbar){animation:none}
+  .theme-vt::view-transition-new(root){animation:theme-open 560ms var(--ease-out) both}
+  .theme-vt::view-transition-new(topbar){animation:theme-open 560ms var(--ease-out) both}
+}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes theme-open{from{clip-path:circle(0 at var(--vt-x,100%) var(--vt-y,0))}to{clip-path:circle(150vmax at var(--vt-x,100%) var(--vt-y,0))}}
+
+/* ---- reduced motion: nothing waits hidden, nothing moves ------------------------------------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  .pk-sec,.pk-sec.in{opacity:1;transform:none}
+  .pk-sec::before{transform:none}
+  .matrix .mcol,.pk .timeline li,.queue-table tbody tr,.queue-table tbody tr>td{animation:none;opacity:1}
+  .pk .ladder{clip-path:none}
+  .pk .gauge .mark{opacity:1}
+  .pk-bar,.pk-bar.on{transition:opacity 1ms}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none}
+}
+

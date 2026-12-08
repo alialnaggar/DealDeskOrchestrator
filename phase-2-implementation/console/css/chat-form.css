@@ -1,0 +1,106 @@
+/* Chat panel, new deal form and Excel upload. Loaded after console.css; uses only its tokens.
+   Rules followed: overhaul/design.md (6 px radius, 1 px faint borders, no shadows, motion 120 to 200 ms on transform and opacity only,
+   no gradients, no coloured left borders, 44 px touch targets on small and touch screens). */
+
+/* ---- chat panel: docked on the right from 1024 px, a bottom sheet below ------------------------------------------------ */
+.drawer{width:380px;background:var(--surface);border-left:1px solid var(--line);box-shadow:none;opacity:0;
+  transition:transform var(--dur) var(--ease-drawer),opacity var(--dur) var(--ease-drawer),visibility 0s linear var(--dur)}
+.drawer.open{opacity:1;transition-delay:0s}
+@media (min-width:1024px){
+  body.chat-open{padding-right:380px}
+  body.chat-open .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.chat-open .action{grid-template-columns:1fr}
+  body.chat-open .vizgrid{grid-template-columns:1fr}
+}
+@media (max-width:1023px){
+  .drawer{top:auto;left:0;right:0;bottom:0;width:auto;height:auto;max-height:min(85dvh,640px);border-left:0;border-top:1px solid var(--line);border-radius:var(--r-xl) var(--r-xl) 0 0;transform:translateY(100%)}
+  .drawer.open{transform:none}
+}
+
+.drawer .dhead{padding:var(--s4) var(--s5);gap:var(--s3);align-items:flex-start}
+.drawer .dhead h2{font-size:var(--t-h3)}
+.drawer .dhead p{margin-top:var(--s1)}
+.drawer .dhead .btn{flex:none}
+.drawer .dlog{display:block;background:var(--surface);padding:0 var(--s5) var(--s4);font-size:var(--t-sm);overscroll-behavior:contain}
+.drawer .dlog>.muted{padding-top:var(--s4)}
+
+.drawer .bubble{justify-self:stretch;text-align:left;max-width:none;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-size:var(--t-sm);line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+.drawer .bubble.me{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--line);font-weight:500}
+.drawer .bubble.me:first-child{border-top:0;padding-top:0}
+.drawer .bubble.bot{margin-top:var(--s2)}
+.drawer .bubble .tag{display:block;margin:0 0 var(--s1);padding:0;background:none;color:var(--ink2);font-size:var(--t-xs);font-weight:600;border-radius:0}
+.drawer .bubble .tag+br{display:none}
+.drawer .bubble.waiting .tag{font-weight:400;color:var(--ink3);margin:0}
+.drawer .bubble .refline{font-size:var(--t-xs);color:var(--ink2);margin-top:var(--s2)}
+.drawer .chatact{margin-top:var(--s3)}
+
+.drawer .dexamples{padding:var(--s3) var(--s5) 0;border-top:1px solid var(--line)}
+.drawer .examples{gap:var(--s2)}
+.drawer .dexamples p{margin:var(--s2) 0 0;font-size:var(--t-xs)}
+.drawer .dform{padding:var(--s3) var(--s5);padding-bottom:calc(var(--s3) + env(safe-area-inset-bottom,0px));gap:var(--s2);border-top:0}
+.drawer .dform input{min-height:44px;padding:0 var(--s3);font-size:var(--t-sm);transition:none}
+.drawer .dform button{min-width:44px;min-height:44px}
+
+.drawer .btn,.newdeal .btn,.fab{transition:transform var(--dur-fast) var(--ease-out)}
+.fab{box-shadow:none;min-height:44px;border-radius:var(--r-m)}
+body.chat-open .fab{opacity:0;pointer-events:none}
+
+@media (max-width:1023px),(pointer:coarse){
+  .drawer .btn.small{min-height:44px;min-width:44px}
+}
+@media (max-width:1023px){
+  .drawer .examples{flex-wrap:wrap;padding-bottom:var(--s1)}
+  .drawer .examples .btn{flex:0 1 auto;max-width:100%;white-space:normal;text-align:left;height:auto}
+}
+
+/* ---- new deal form and Excel upload: one column, label above each field ---------------------------------------------- */
+.newdeal{font-size:var(--t-sm)}
+.newdeal .page-head{margin-bottom:var(--s5)}
+.newdeal .page-head h1{font-size:var(--t-h2)}
+.newdeal .page-head p{font-size:var(--t-sm);margin-top:var(--s2)}
+.newdeal .eyebrow{margin-bottom:var(--s1)}
+.newdeal h2{font-size:var(--t-lg)}
+.newdeal h3{font-size:var(--t-md)}
+
+.newdeal .startfile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3) var(--s5);align-items:center;margin-bottom:var(--s5)}
+.newdeal .startfile .field{margin:0}
+@media (max-width:699px){.newdeal .startfile{grid-template-columns:minmax(0,1fr)}}
+.newdeal .filepick{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.newdeal .dropzone{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;min-height:56px;padding:var(--s2) var(--s3);border:1px dashed var(--line3);border-radius:var(--r-m);background:var(--surface);cursor:pointer}
+.newdeal .filepick:focus-visible+.dropzone{outline:2px solid var(--accent);outline-offset:2px}
+.newdeal .dropzone .btn{min-height:44px;pointer-events:none}
+.newdeal .filename{flex:1 1 12ch;min-width:0;font-family:var(--mono);font-size:var(--t-xs);color:var(--ink3);overflow-wrap:anywhere}
+.newdeal .filename.chosen{color:var(--ink)}
+.newdeal .templatelink{margin:0}
+.newdeal .linkbtn{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--link);font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+.newdeal .field label,.newdeal .legend{font-size:var(--t-sm);font-weight:500;color:var(--ink2)}
+.newdeal .field input,.newdeal .field select{min-height:44px;font-size:var(--t-sm);transition:none}
+.newdeal .field input[type=number],.newdeal #cust,.newdeal input[type=date],.newdeal #example{font-family:var(--mono)}
+.newdeal .field input[type=number]{text-align:right}
+.newdeal .check,.newdeal .checks label{display:flex;gap:var(--s2);align-items:center;min-height:44px;font-size:var(--t-sm);font-weight:400;color:var(--ink)}
+.newdeal .checks{flex-direction:column;gap:0}
+.newdeal input[type=checkbox]{flex:none;width:20px;height:20px}
+
+.newdeal .formgrid{grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:var(--s6)}
+.newdeal .formsec{border:0;padding:var(--s4) 0 0;border-top:1px solid var(--line);margin:0;box-shadow:none;background:none}
+.newdeal .linebox{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:var(--s4) 0 0}
+.newdeal .linehead{min-height:44px}
+.newdeal .formactions{padding-top:var(--s2)}
+.newdeal .formactions .btn,.newdeal [data-action="addline"],.newdeal [data-action="rmline"]{min-height:44px}
+.newdeal .recordpane{position:sticky;top:var(--s7);display:grid;gap:var(--s3);min-width:0}
+.newdeal pre.json{border-radius:var(--r-m);max-height:70vh;font-size:var(--t-xs)}
+@media (max-width:1023px){
+  .newdeal .formgrid{grid-template-columns:minmax(0,1fr)}
+  .newdeal .recordpane{position:static}
+}
+
+/* messages: flat, no coloured edge; the words say what happened, the shape marks the problem */
+.newdeal .banner{margin:0 0 var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--line2);border-left-width:1px;border-radius:var(--r-m);background:var(--inner);color:var(--ink);font-size:var(--t-sm);max-width:560px}
+.newdeal .banner.problems{border-color:var(--crit-line)}
+.newdeal .banner.info{border-color:var(--accent-line)}
+.newdeal .banner p{display:flex;gap:var(--s2);align-items:flex-start;font-weight:500}
+.newdeal .banner p svg{flex:none;width:16px;height:16px;margin-top:2px;color:var(--crit)}
+.newdeal .banner ul{margin:var(--s2) 0 0;padding:0;list-style:none;display:grid;gap:var(--s1)}
+.newdeal .banner li{padding-top:var(--s1);border-top:1px solid var(--line);color:var(--ink2);overflow-wrap:anywhere}
+.newdeal #formnote .banner{margin-top:0}

@@ -1,0 +1,138 @@
+/* The review package as a sheet, and the results matrix. Everything is scoped to .pk so no other screen changes.
+   Tokens come from console.css; nothing here sets a colour of its own. */
+
+.pk{min-width:0;--pk-top:64px}
+.pk .crumb{margin-bottom:var(--s1)}
+.pk .crumb a{display:inline-flex;align-items:center;min-height:44px}
+.pk .mono,.pk .pk-id,.pk .num,.pk code,.pk .when,.pk dd.num{font-family:var(--mono)}
+.pk .num{text-align:right;font-variant-numeric:tabular-nums}
+/* balanced wrapping of a heading that holds an inline-block (a details fold) crashes some Chromium builds */
+.pk h1,.pk h2,.pk h3,.pk p{text-wrap:wrap}
+
+/* top block: deal id and label, outcome sentence, outcome word */
+.pk-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:var(--s3) var(--s5);flex-wrap:wrap;padding:var(--s3) 0 var(--s4);border-bottom:1px solid var(--line2)}
+.pk-who{display:grid;gap:2px;min-width:0}
+.pk-id{overflow-wrap:anywhere}
+.pk-top .eyebrow{margin-bottom:var(--s2)}
+.pk-status{display:inline-flex;align-items:center;gap:var(--s2);margin:0;max-width:none;font-size:clamp(22px,3vw,30px);line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.pk-status svg{width:1em;height:1em;flex:none}
+.pk-status.o-ready{color:var(--ok)}
+.pk-status.o-needs_correction{color:var(--warn)}
+.pk-status.o-failed{color:var(--crit)}
+.pk-status.o-cannot_confirm{color:var(--unk)}
+.pk-status.o-cannot_confirm svg{stroke-dasharray:none}
+
+.pk-lede{padding:var(--s5) 0 var(--s4);display:grid;gap:var(--s2);justify-items:start;max-width:68ch}
+/* divs, not paragraphs: a details fold inside a <p> closes the paragraph and drops the link onto its own line */
+.pk-lede .pk-out,.pk-lede .pk-next{font-size:var(--t-lg);line-height:1.55;color:var(--ink);text-wrap:wrap}
+.pk-lede .pk-next{color:var(--ink2);font-size:var(--t-md)}
+.pk-lede .btn{margin-top:var(--s2)}
+
+/* facts strip */
+.pk .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--s5);margin:0 0 var(--s4);padding:0}
+.pk .summary>div{display:grid;gap:2px;align-content:start;padding:var(--s3) 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;min-width:0}
+.pk .summary dt{font-size:var(--t-micro);letter-spacing:.08em;font-weight:600;color:var(--ink3);text-transform:uppercase}
+.pk .summary dd{margin:0;font-size:var(--t-base);font-weight:500;overflow-wrap:anywhere}
+.pk .summary dd.num{text-align:left}
+.pk .summary dd span{font-size:inherit;letter-spacing:0;text-transform:none;font-weight:inherit;color:inherit}
+.pk .summary dd .plain{text-transform:uppercase}
+.pk .summary dd .foldbody{font-size:var(--t-xs);color:var(--ink2)}
+
+.pk .journey{margin:var(--s2) 0 var(--s5)}
+.pk .chip,.pk .btn{min-height:44px}
+.pk .btn.small{min-height:44px;padding-inline:var(--s4)}
+.pk .chip{padding-inline:var(--s4)}
+
+/* sections: flat, hairline rule, small caps heading */
+.pk-sec{background:none;border:0;border-top:1px solid var(--line2);border-radius:0;box-shadow:none;padding:var(--s4) 0 var(--s6);margin:0;scroll-margin-top:calc(var(--stick) + 56px);opacity:0;transform:translateY(8px)}
+.pk-sec.in{opacity:1;transform:none;transition:opacity var(--dur) var(--ease-out),transform var(--dur) var(--ease-out)}
+.pk-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s2) var(--s4);flex-wrap:wrap;margin-bottom:var(--s4)}
+.pk-head .eyebrow{margin-bottom:2px}
+.pk-head h2{font-size:var(--t-lg);line-height:1.3;font-weight:600;letter-spacing:-.012em;color:var(--ink);text-wrap:wrap}
+.pk-note{font-size:var(--t-sm);color:var(--ink3)}
+.pk-sub{margin:var(--s6) 0 var(--s3);font-size:var(--t-sm);font-weight:600;letter-spacing:0;color:var(--ink)}
+.pk-empty{margin:var(--s3) 0;color:var(--ink2);font-size:var(--t-base)}
+.pk-empty .btn{margin-left:var(--s2)}
+
+/* rows inside a section: separated by hairlines, not boxed */
+.pk .action,.pk .issue,.pk .checkcard,.pk .pk-item,.pk .viz,.pk .problem{background:none;border:0;border-radius:0;box-shadow:none;padding:var(--s3) 0}
+.pk .action+.action,.pk .issue+.issue,.pk .checkcard+.checkcard{margin-top:0;border-top:1px solid var(--line)}
+.pk .action:first-child,.pk .issue:first-child,.pk .checkcard:first-child{padding-top:0}
+.pk .action{grid-template-columns:170px minmax(0,1fr)}
+.pk .fix,.pk .fix.gap{border:0;border-radius:0;background:none;padding:0;color:var(--ink)}
+.pk .fix.gap{color:var(--ink2)}
+.pk .finding{border-top:1px solid var(--line);padding-top:var(--s3)}
+.pk .msgbody{background:none;border-radius:0}
+.pk .banner{border-left-width:1px;border-radius:var(--r-m)}
+.pk .ref{border-radius:var(--r-s)}
+.pk .resrow{padding:var(--s2) 0}
+
+/* gauges and ladders keep their shapes; the boxes go */
+.pk .vizgrid{gap:0 var(--s6)}
+.pk .viz{padding:var(--s3) 0 40px;border-top:1px solid var(--line)}
+.pk .viz-top strong{font-family:var(--mono);font-weight:500}
+.pk .mark em{font-family:var(--mono)}
+.pk .mark:last-child em{transform:translateX(-100%)}
+
+/* tables in the package */
+.pk .tablewrap{overflow-x:auto;max-width:100%}
+.pk table{min-width:0}
+.pk .cmp{min-width:520px;border:0;border-radius:0}
+.pk .cmp th,.pk .cmp td{padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);background:none}
+.pk .cmp th{font-size:var(--t-micro);color:var(--ink3);background:var(--inner)}
+.pk .cmp th:nth-child(n+2),.pk .cmp td:nth-child(n+2){text-align:right}
+.pk .cmp td:nth-child(n+2) .foldbody{text-align:left}
+.pk .cmp .to{color:var(--ink);font-weight:500}
+.pk tbody tr{cursor:default;animation:none}
+.pk tbody tr:last-child td{border-bottom:1px solid var(--line)}
+
+
+/* the run record: no motion of its own */
+.pk .timeline li{animation:none}
+.pk .timeline .when{font-family:var(--mono)}
+
+/* the ask button: no shadow, a line instead */
+.pk .fab{box-shadow:none;border:1px solid var(--line3)}
+
+/* the small "details" links keep their size in the text; their touch area reaches 44px through an invisible extension */
+.pk details.fold summary{position:relative}
+.pk details.fold summary::after{content:"";position:absolute;left:-10px;right:-10px;top:50%;height:44px;transform:translateY(-50%)}
+
+/* error and empty boxes of the console: the title stays once, no label above it */
+main>.panel[role="alert"]{background:none;border:0;border-top:1px solid var(--line2);border-radius:0;box-shadow:none;padding-inline:0}
+main>.panel[role="alert"] .btn{min-height:44px}
+
+@media (max-width:900px){
+  .pk .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pk .action{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .pk .summary{gap:0 var(--s4)}
+  .pk-top{padding:var(--s2) 0;gap:var(--s1) var(--s4)}
+  .pk-status{font-size:22px}
+  .pk-lede .pk-out,.pk-lede .pk-next{font-size:var(--t-md)}
+}
+@media (prefers-reduced-motion:reduce){
+  .pk-sec{opacity:1;transform:none}
+  .pk-sec.in{transition:none}
+}
+
+/* results by round: the label column stays in view while the box scrolls sideways */
+.pk .matrix{overscroll-behavior-x:contain}
+.pk .matrix:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pk .mcol.labels{position:sticky;left:0;z-index:1;min-width:190px}
+.pk .mtable{grid-auto-columns:minmax(148px,1fr)}
+@media (max-width:640px){.pk .mcol.labels{min-width:128px}.pk .mtable{grid-auto-columns:minmax(132px,1fr)}.pk .mhead,.pk .mcol.labels .mcell{padding:0 var(--s3)}}
+
+/* a reference says its longer text on focus or tap (hover shows it as a title); drawn by CSS, so it adds no words to the page text */
+.pk .ref{position:relative}
+.pk .ref[data-tip]:focus::after{content:attr(data-tip);position:absolute;z-index:30;left:0;top:calc(100% + 6px);width:max-content;max-width:min(280px,calc(100vw - 32px));padding:var(--s2) var(--s3);border:1px solid var(--line3);border-radius:var(--r-m);background:var(--raised);color:var(--ink);font:400 var(--t-xs)/1.45 var(--font);white-space:normal;box-shadow:var(--shadow-up);pointer-events:none}
+.pk .ref.tip-end[data-tip]:focus::after{left:auto;right:0}
+.pk .ref:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* "What changes": on a phone the three columns fit the screen and long codes break, so the corrected value is never off to the side */
+@media (max-width:640px){
+  .pk .cmp{min-width:0;width:100%;table-layout:fixed}
+  .pk .cmp th,.pk .cmp td{padding:var(--s3) var(--s2);overflow-wrap:anywhere;word-break:break-word;font-size:var(--t-xs)}
+  .pk .cmp th:first-child,.pk .cmp td:first-child{width:28%}
+}

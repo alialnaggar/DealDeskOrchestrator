@@ -1,0 +1,122 @@
+/* Final polish after the merge of the overhaul branches. Loaded last. Tokens of console.css only; no colour or size of its own.
+   Nothing older is removed: these rules sit on top of it. */
+
+/* 1. Top bar: one line at 390 px. The theme button also lives in the command bar, so it steps aside on small screens. */
+.topbar>.brand,.nav,.nav>*{flex:none;white-space:nowrap}
+.brand>span:last-child{white-space:nowrap}
+@media (max-width:520px){
+  .topbar{padding-inline:var(--s3);gap:var(--s1)}
+  .brand{gap:var(--s2);letter-spacing:.02em}
+  .nav{gap:var(--s1)}
+  .nav a{padding:6px calc(var(--s1) + 2px)}
+  .nav .theme-toggle{display:none}
+  .count{margin-left:2px;min-width:0}
+}
+/* below 380 px the wordmark steps aside; the mark stays and still goes home */
+@media (max-width:380px){.brand>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* 2. Run page result block: flat and hairline, like the package (no coloured stripe, no shadow). */
+#runbody .hero{box-shadow:none}
+#runbody .hero::before{display:none}
+#runbody .hero{padding-top:clamp(20px,3vw,32px)}
+
+/* 3. Run page five-step strip: labels keep clear of each other at 390 px. */
+@media (max-width:520px){
+  .pipe-panel{padding:var(--s3)}
+  .pipe-nodes{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .pnode>span:last-child{padding-inline:2px;overflow-wrap:anywhere}
+}
+
+/* 4. Package timeline dots: a shape for each status, same shapes as the queue (circle, diamond, triangle, dashed ring). */
+.timeline li.t-pass::after,.timeline li.t-fail::after,.timeline li.t-error::after,.timeline li.t-approval::after{background:var(--dot);border:0}
+.timeline li.t-fail::after{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.timeline li.t-error::after{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.timeline li.t-approval::after{border-radius:var(--r-s)}
+.timeline li.t-unknown::after{background:transparent;border:1.5px dashed var(--dot)}
+
+/* 5. Empty and not-found states sit at the left edge, like the rest of the page. */
+.empty{text-align:left;padding-inline:0}
+
+/* 6. The "Ask about this package" button never covers text: room is kept at the foot of the page, and on a phone it becomes a bar. */
+body:has(.fab){padding-bottom:calc(var(--s7) + var(--s5))}
+@media (max-width:520px){
+  body:has(.fab){padding-bottom:calc(var(--s7) + var(--s4) + env(safe-area-inset-bottom,0px))}
+  .fab,.pk .fab{left:0;right:0;bottom:0;width:100%;justify-content:center;border-radius:0;border-width:1px 0 0;min-height:calc(var(--s7) + var(--s2));padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+
+/* 7. Long deal ids in the chat panel title: kept whole, never split after a hyphen. */
+.drawer .dhead h2 .idtext{white-space:nowrap}
+@media (max-width:340px){.drawer .dhead h2 .idtext{white-space:normal;overflow-wrap:anywhere}}
+
+/* 8. The "Ask about this package" button docks as a bar at the foot of the window wherever the page has no free side margin
+   (below 1600 px, the page being 1200 px wide plus the button); only on wider windows does it float in the margin. */
+@media (max-width:1599px){
+  .fab,.pk .fab{left:0;right:0;bottom:0;width:100%;justify-content:center;border-radius:0;border-width:1px 0 0;min-height:calc(var(--s7) + var(--s2));padding-bottom:env(safe-area-inset-bottom,0px)}
+  body:has(.fab){padding-bottom:calc(var(--s7) + var(--s4) + env(safe-area-inset-bottom,0px))}
+}
+
+/* 9. Question chips in the chat panel wrap onto lines; none is cut off. */
+.drawer .examples .btn{white-space:normal;text-align:left;max-width:100%;height:auto}
+
+/* 10. Touch screens below 1024 px: every target at least 44 px high. */
+@media (pointer:coarse) and (max-width:1023px){
+  .btn,.btn.small,.chip,.linkbtn,.nav a,.kbd,.theme-toggle,.deal-id,.crumb a,.brand,
+  button:not(.fab),input:not([type=checkbox]):not([type=radio]):not([type=file]),select,.field input,.field select,summary,.plist li{min-height:44px}
+  .nav a,.linkbtn,.deal-id,.crumb a,summary{display:inline-flex;align-items:center}
+  .theme-toggle{min-width:44px}
+  .nav a{min-width:44px;justify-content:center}
+  .kbd{justify-content:center}
+  .topbar{min-height:56px}
+}
+
+/* 11. Ladder labels keep a gap between neighbours. */
+.ladlbl span{padding-right:var(--s1)}
+
+/* 12. Five-step strip at 390 px: a step name is never broken inside a word. */
+@media (max-width:520px){
+  .pipe-nodes,#runbody .pipe-nodes{grid-template-columns:repeat(5,minmax(min-content,1fr))}
+  .pnode>span:last-child{overflow-wrap:normal;word-break:normal}
+}
+
+/* ---- card 10: last fixes from the judge ------------------------------------------------------------------------------- */
+
+/* A. Accent only for the main action, focus, selected state and links: the run page and run record use neutral lines. */
+.mcell.running{background:var(--inner)}
+.mcell.running .spin{border-color:var(--line3);border-top-color:var(--ink2)}
+.o-running i{background:var(--ink2)}
+.pill.o-running{background:transparent;border-color:var(--line3)}
+.hero.o-running{--stripe:var(--line3)}
+.timeline li.round::after{--dot:var(--ink3);background:var(--ink3)}
+.pnode.st-running .dot{border-color:var(--ink2)}
+.step.done{border-color:var(--line2);background:transparent}
+.step.done svg{color:var(--ok)}
+.step.now{border-color:var(--line3)}
+.step{border-radius:var(--r-m)}
+#runbody .steps{gap:var(--s2) var(--s4)}
+#runbody .step{border:0;padding:var(--s1) 0;background:none}
+
+/* B. Text of the amber status reaches 4.5:1; the amber diamond and the amber square are the two amber shapes. */
+.pk-status.o-needs_correction svg{stroke-width:1.8}
+
+
+/* D. Phone width: the theme button keeps a 44 px target; the search key (a lone "/") steps aside. */
+@media (max-width:520px){
+  .nav .kbd{display:none}
+  .nav .theme-toggle{display:inline-grid;width:44px;height:44px;min-width:44px;min-height:44px}
+}
+
+/* E. Radii and fonts */
+.drawer .dhead h2 .idtext{font-family:var(--mono);font-weight:600}
+.brandmark{border-radius:var(--r-m)}
+
+/* F. Entrances start at scale .96 and opacity 0 and settle in 200 ms (menus, command bar, chat sheet) */
+.drawer{transform:translateX(100%) scale(.96);transform-origin:right center}
+.drawer.open{transform:none}
+@media (max-width:1023px){
+  .drawer{transform:translateY(100%) scale(.96);transform-origin:center bottom}
+  .drawer.open{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .drawer{transform:none}
+  #palette.open .pbox{animation:none}
+}

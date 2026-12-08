@@ -1,0 +1,152 @@
+/* Liquid glass on the top bar only. The compact title bar of the package, the Ask pill, the command bar and the chat panel are solid.
+   Never on tables or reading text. Recipe: tinted translucent fill (two stops), backdrop blur and saturation, a hairline edge with a
+   light top highlight (one inset line, no blur) and, with a mouse, a glow that follows
+   the pointer (::before, only while hovered; position from js/motion.js). Measured in WebKit: outer shadows and masked
+   gradient rings cost far more per scrolled frame than the blur itself, so neither is used on a surface that stays on screen while
+   the page scrolls. Without backdrop-filter, or with "reduce transparency", the same surfaces are solid and tinted.
+   Loaded after polish.css; uses console.css tokens only. */
+
+/* ---- the surfaces ------------------------------------------------------------------------------------------------------ */
+.topbar{background:linear-gradient(180deg,var(--glass),var(--glass-2))}
+/* the compact title bar, the Ask pill, the command bar and the chat panel carry text over a moving page: fully solid, no tint, no blur */
+.pk-bar,.btn.fab,.pbox,.drawer{background:var(--glass-solid)}
+.topbar,.pk-bar,.btn.fab,.pbox,.drawer{
+  border:1px solid var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-hi);
+  color:var(--ink);
+}
+.topbar,.pk-bar,.btn.fab,.pbox{isolation:isolate}
+/* the blur: on the top bar only (in WebKit each extra blurred surface that stays on screen while scrolling cost about 5 ms per frame) */
+.topbar{-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+/* the command bar and the chat panel do not sit over a scrolling page, so they also get a light ring brighter at the top left */
+.pbox::after,.drawer::after{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:linear-gradient(155deg,var(--glass-hi),transparent 38%,transparent 62%,var(--glass-edge));
+  -webkit-mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(black 0 0) content-box exclude,linear-gradient(black 0 0);
+}
+.pbox,.drawer{box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-up)}
+/* the glow under the pointer; js/motion.js sets --mx and --my on the surface the pointer is over */
+.topbar::before,.pk-bar::before,.btn.fab::before,.pbox::before{
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),var(--glass-glow),transparent 70%);
+}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .topbar{background:var(--glass-solid)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .topbar{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* ---- top bar: a floating capsule; the utility buttons are plain words, a glass pill fades in under them on hover and focus -- */
+.topbar>*{position:relative;z-index:1}
+.topbar .brand small{color:var(--ink2)}
+.nav .kbd,.nav .theme-toggle,.nav a:not(.header-action){position:relative;isolation:isolate;background:transparent;border:0;transition:color var(--dur-fast) var(--ease-out)}
+.nav .kbd::before,.nav .theme-toggle::before,.nav a:not(.header-action)::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--pill);border:1px solid var(--pill-edge);
+  box-shadow:inset 0 1px 0 var(--glass-hi);opacity:0;transform:scale(.9);
+  transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur) var(--spring);
+}
+.nav .kbd:focus-visible::before,.nav .theme-toggle:focus-visible::before,.nav a:not(.header-action):focus-visible::before{opacity:1;transform:none}
+.nav .kbd:focus-visible,.nav .theme-toggle:focus-visible,.nav a:focus-visible{outline-offset:2px;border-radius:var(--r-pill)}
+.nav .kbd kbd{transition:border-color var(--dur-fast) var(--ease-out)}
+/* the page you are on: the word is brighter and a small mark sits under it */
+.nav a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:2px;width:14px;height:2px;margin-left:-7px;border-radius:2px;background:var(--accent)}
+.nav .header-action{position:relative;background:linear-gradient(180deg,var(--brand),var(--brand-2));box-shadow:inset 0 1px 0 var(--brand-hi),0 6px 16px -8px var(--brand);padding:0 var(--s4);transition:transform var(--dur) var(--spring),box-shadow var(--dur) var(--ease-out)}
+
+/* ---- buttons that float: the Ask dock ---------------------------------------------------------------------------------- */
+.btn.fab{position:fixed;gap:var(--s2);min-height:48px;padding:0 var(--s5);border-radius:var(--r-pill);font-weight:500}
+.fab-glyph{display:inline-block;width:16px;height:16px;flex:none;color:var(--accent)}
+/* below 1600 px there is no free margin: the Ask button is a solid bar docked at the foot of the window, and the page keeps room under its last row */
+@media (max-width:1599px){
+  .fab,.pk .fab{left:0;right:0;bottom:0;width:100%;transform:none;justify-content:center;border-width:1px 0 0;border-radius:0;min-height:calc(var(--s7) + var(--s2));padding:0 var(--s5) env(safe-area-inset-bottom,0px)}
+  body:has(.fab){padding-bottom:calc(var(--s7) + var(--s6) + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:1600px){.fab{right:var(--s5);bottom:var(--s5)}}
+
+/* ---- the compact title bar of a package (appears when the big heading has scrolled away, see js/motion.js) -------------- */
+.pk-bar{position:fixed;z-index:24;top:calc(var(--bar-gap) + var(--bar-h) + 8px);left:50%;display:flex;align-items:center;gap:var(--s3);max-width:calc(100% - 16px);min-height:40px;padding:0 var(--s4);border-radius:var(--r-pill);font-size:var(--t-sm);white-space:nowrap;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-10px) scale(.96);
+  transition:opacity var(--dur) var(--ease-out),transform var(--dur-spring) var(--spring),visibility 0s linear var(--dur)}
+.pk-bar.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+.pk-bar>*{position:relative;z-index:1}
+.pk-bar-id{font:500 var(--t-sm) var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pk-bar-cust{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:26ch}
+.pk-bar-sep{width:1px;height:16px;background:var(--line3);flex:none}
+.pk-bar-st{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);flex:none}
+.pk-bar-st svg{width:16px;height:16px}
+.pk-bar-st.o-ready svg{color:var(--ok)} .pk-bar-st.o-needs_correction svg{color:var(--warn-dot)} .pk-bar-st.o-cannot_confirm svg{color:var(--unk)} .pk-bar-st.o-failed svg{color:var(--crit)}
+@media (max-width:640px){.pk-bar-cust,.pk-bar-cust+.pk-bar-sep{display:none}}
+
+/* ---- reading progress: a thin line at the very top of the window while a package is open ------------------------------- */
+#readprog{position:fixed;left:0;right:0;top:0;height:2px;z-index:30;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--accent),var(--link));opacity:.9}
+
+/* ---- command bar ------------------------------------------------------------------------------------------------------- */
+#palette{background:var(--overlay)}
+.pbox{border-radius:var(--r-xl)}
+.pbox>*{position:relative;z-index:1}
+.pbox input{border-bottom-color:var(--glass-edge);padding:var(--s4) var(--s5)}
+.phint{border-top-color:var(--glass-edge)}
+.plist li[aria-selected="true"]{background:var(--pill);box-shadow:inset 0 0 0 1px var(--pill-edge),inset 0 1px 0 var(--glass-hi)}
+
+/* ---- chat panel: a floating glass panel from 1024 px, a floating sheet below ---------------------------------------------- */
+.drawer{border-radius:var(--r-xl);overflow:hidden}
+@media (min-width:1024px){
+  .drawer{top:var(--bar-gap);right:var(--bar-gap);bottom:var(--bar-gap);height:auto;border-left:1px solid var(--glass-edge);transform:translateX(24px) scale(.96);transform-origin:right center}
+  .drawer.open{transform:none}
+  body.chat-open{padding-right:calc(380px + 2 * var(--bar-gap))}
+}
+@media (max-width:1023px){
+  .drawer{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border:1px solid var(--glass-edge);border-radius:var(--r-xl);transform:translateY(24px) scale(.96);transform-origin:center bottom}
+  .drawer.open{transform:none}
+}
+.drawer .dhead{border-bottom-color:var(--glass-edge)}
+.drawer .dlog{background:transparent}
+.drawer .dexamples{border-top-color:var(--glass-edge)}
+.drawer .bubble.me{display:block;width:fit-content;max-width:85%;margin:var(--s4) 0 0 auto;padding:var(--s2) var(--s3);border:1px solid var(--accent-line);border-radius:16px 16px var(--r-s) 16px;background:var(--accent-bg);font-weight:500}
+.drawer .bubble.me:first-child{margin-top:var(--s4);padding-top:var(--s2);border-top:1px solid var(--accent-line)}
+.drawer .bubble.bot{margin-top:var(--s3)}
+.drawer .dform input{border-radius:var(--r-pill);padding:0 var(--s4);background:var(--pill);border-color:var(--pill-edge)}
+.drawer .dform .btn{border-radius:var(--r-pill)}
+.drawer .examples .btn{border-radius:var(--r-pill)}
+
+/* ---- headings: a quiet top-to-bottom light on the big page titles --------------------------------------------------------- */
+.queue-head h1,.run-head h1,.newdeal .page-head h1{background:linear-gradient(180deg,var(--ink) 35%,var(--ink2));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (forced-colors:active){.queue-head h1,.run-head h1,.newdeal .page-head h1{background:none;color:CanvasText}}
+
+/* ---- the rest of the surfaces follow the same radii -------------------------------------------------------------------- */
+.matrix,.viz,pre.json,.banner,.newdeal .dropzone,.newdeal .banner{border-radius:var(--r-l)}
+.field input,.field select,.page-head select{border-radius:var(--r-m)}
+#runbody .pill{border-radius:var(--r-pill)}
+
+/* ---- phones: the utility buttons keep 44 px targets ----------------------------------------------------------------------- */
+@media (max-width:520px){
+  :root{--bar-gap:8px;--bar-h:56px}
+  .topbar{padding:var(--s1) var(--s1) var(--s1) var(--s2)}
+  .nav .header-action{padding:0 var(--s3)}
+}
+@media (pointer:coarse) and (max-width:1023px){
+  .nav .header-action{min-height:44px}
+}
+
+/* ---- stage 3: small refinements after the self-critique ------------------------------------------------------------------ */
+.crumb .arr{margin-right:4px}
+.count{background:var(--hover);box-shadow:inset 0 0 0 1px var(--pill-edge)}
+/* phones: the package's jump links stay on one line and scroll sideways inside their own strip, with room at both ends so the last
+   link scrolls fully in; the outcome filters wrap onto lines, so none is ever cut at the edge */
+@media (max-width:520px){
+  .pk .journey{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--page-pad));padding:2px var(--page-pad) var(--s1);scroll-padding-inline:var(--page-pad);scroll-snap-type:x proximity}
+  .pk .journey::-webkit-scrollbar{display:none}
+  .pk .journey .chip{flex:none;scroll-snap-align:start}
+  .pk .journey::after{content:"";flex:0 0 var(--page-pad)}
+  .filters{flex-wrap:wrap;gap:var(--s2)}
+}
+/* a quiet empty queue: one soft panel with a hairline, the sentence and the one action */
+.queue-empty{padding:var(--s6) var(--s5);border:1px dashed var(--line2);border-radius:var(--r-l);background:var(--surface)}
+/* phones: the five-step strip names keep a visible gap */
+@media (max-width:520px){
+  #runbody .pipe-panel{padding-inline:var(--s1)}
+  .pipe-nodes,#runbody .pipe-nodes{column-gap:2px;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.05fr) minmax(0,.85fr) minmax(0,1fr)}
+  .pnode{letter-spacing:-.01em}
+  .pnode>span:last-child{padding-inline:0}
+}
