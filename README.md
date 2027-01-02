@@ -14,7 +14,7 @@ Bachelor thesis project by Ali Alnaggar, Business Informatics, German Internatio
 2. Follow one deal: what is wrong with it, the suggested correction, the new check, and the approvers.
 3. At the end, load an example in **New deal**, change a price or a payment term, and check it yourself.
 
-The demo runs the real checks on an invented company. AI features, uploads and changes to the rules are switched off there. Please do not enter real company information; other visitors use the same demo.
+The demo runs the real checks on an invented company. Each visitor can ask the AI up to five questions a day about a review; the questions go to the AI service Groq. Uploads and changes to the rules are switched off. Please do not enter real company information; other visitors use the same demo.
 
 ## The problem
 
